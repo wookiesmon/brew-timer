@@ -3,8 +3,8 @@
   "short_name": "Brew Timer",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#EBDFC9",
-  "theme_color": "#A64B24",
+  "background_color": "#F0E4C9",
+  "theme_color": "#B85A2B",
   "icons": [
     {
       "src": "apple-touch-icon.png",
