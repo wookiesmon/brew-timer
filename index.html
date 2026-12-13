@@ -1902,36 +1902,57 @@
     // phases are watch-and-listen stages, and the clock is a guide: go by
     // the stream and the sound, not the seconds.
     const x2 = cups === 2;
-    // Fine grind, well coarser than espresso: roughly 7 reference clicks
-    // finer than the bean's pour-over setting.
-    const clicks = Math.max(8, b.clicks - 7);
+    // Fine grind, well coarser than espresso. Light roasts are dense and
+    // under-extract in a moka's quick 1-2 bar brew, so they get the finest
+    // setting; dark roasts extract fast and turn bitter if ground as fine.
+    const grindDelta = { light: 8, medium: 7, dark: 6 }[b.roast] || 7;
+    const clicks = Math.max(8, b.clicks - grindDelta);
     const grindNote = [" (fine — moka, coarser than espresso)", " (가늘게 — 모카용, 에스프레소보다 굵게)"];
     const agitation = ["Stir the pot once before pouring", "따르기 전에 포트 안을 한 번 저어주기"];
     const why = ["The stovetop classic with the modern fixes: starting with just-boiled water in the boiler keeps the grounds from cooking while it heats, a medium-low flame with the lid open lets you watch the stream, and killing the heat at the first gurgle stops the harsh final phase — strong and syrupy, never burnt. The timings are a guide; trust the stream and the sound over the clock.",
                  "스토브탑 클래식의 현대식 보완: 보일러에 갓 끓인 물을 넣으면 가열되는 동안 원두가 익지 않고, 뚜껑을 연 중약불에서 흐름을 지켜보다가, 처음 꼬르륵 소리에 불을 끄면 거친 마지막 추출을 피합니다 — 진하고 시럽 같되 탄맛 없이. 시간은 참고용일 뿐, 시계보다 흐름과 소리를 믿으세요."];
+    if (b.roast === "light") {
+      why[0] += " Light roasts under-extract in a moka's quick low-pressure brew, so this bean grinds a step finer and the stream runs to its first sputter before the heat goes off — sour means it ran too fast or too short, not too long.";
+      why[1] += " 라이트 로스트는 모카의 짧은 저압 추출에서 과소추출되기 쉬워, 이 원두는 한 단계 더 가늘게 갈고 처음 칙칙거릴 때까지 흐르게 둡니다 — 시큼하면 너무 길어서가 아니라 너무 빠르거나 짧았던 겁니다.";
+    }
     const latte = mokaLatte;
-    const cfg = m === "hot"
+    let cfg = m === "hot"
       ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 150, flow: 290, kill: 320, milk: 300 }
             : { dose: 16, water: 160, ice: 0, heat: 120, flow: 230, kill: 260, milk: 180 })
       : (x2 ? { dose: 26, water: 240, ice: 150, heat: 150, flow: 280, kill: 310, milk: 250 }
             : { dose: 16, water: 130, ice: 90, heat: 120, flow: 220, kill: 250, milk: 150 });
+    // Light roasts want the extra contact time; dark roasts go ashy if the
+    // stream runs long, so their window tightens.
+    if (b.roast === "light") { cfg.flow += 20; cfg.kill += 20; }
+    if (b.roast === "dark") { cfg.flow -= 10; cfg.kill -= 10; }
     // Latte milk: ~60°C is the sweet spot (55–65) — past ~70°C milk scalds
     // and loses sweetness. Iced lattes take cold milk straight over the ice,
     // and the glass is the budget: ice + milk + coffee must fit ~300ml, so
     // the iced latte uses less ice and milk than the straight iced brew.
-    const milk = latte ? (m === "iced" ? (x2 ? 180 : 100) : cfg.milk) : 0;
+    // Delicate light roasts get flat-white milk amounts so the florals stay
+    // audible, and a slightly cooler steam.
+    const light = b.roast === "light";
+    const milk = latte
+      ? (m === "iced" ? (light ? (x2 ? 150 : 80) : (x2 ? 180 : 100)) : (light ? (x2 ? 220 : 120) : cfg.milk))
+      : 0;
     const ice = latte && m === "iced" ? (x2 ? 120 : 60) : cfg.ice;
-    const milkTemp = latte && m === "hot" ? 60 : null;
+    const milkTemp = latte && m === "hot" ? (light ? 58 : 60) : null;
     const total = latte ? cfg.kill + (x2 ? 45 : 40) : cfg.kill;
     const heatHint = latte && m === "hot"
-      ? [`Medium-low heat, lid open — meanwhile warm ${milk}g milk to 60°C (hand-hot, never boiling)`, `중약불, 뚜껑 열고 — 그동안 우유 ${milk}g을 60°C로 데우기 (손이 뜨끈한 정도, 절대 끓이지 않기)`]
-      : ["Medium-low heat, lid open — fill the boiler with just-boiled water first", "중약불, 뚜껑 열고 — 보일러에는 갓 끓인 물을 먼저"];
+      ? [`Medium-low heat, lid open — meanwhile warm ${milk}g milk to ${milkTemp}°C (hand-hot, never boiling)`, `중약불, 뚜껑 열고 — 그동안 우유 ${milk}g을 ${milkTemp}°C로 데우기 (손이 뜨끈한 정도, 절대 끓이지 않기)`]
+      : light
+        ? ["Medium-low heat, lid open — not too timid: a stream that never gets going runs sour", "중약불, 뚜껑 열고 — 너무 약하면 안 됩니다: 흐름이 살지 않으면 시큼해져요"]
+        : ["Medium-low heat, lid open — fill the boiler with just-boiled water first", "중약불, 뚜껑 열고 — 보일러에는 갓 끓인 물을 먼저"];
+    const killHint = light
+      ? ["Light roasts have headroom: let the stream just reach its first sputter, then heat off, cold towel, stir", "라이트는 여유가 있어요: 처음 칙칙거릴 때까지 흐르게 둔 뒤 불 끄고, 찬 수건, 젓기"]
+      : b.roast === "dark"
+        ? ["Heat off at the very first gurgle — dark roasts turn ashy fast; cold towel, stir", "첫 꼬르륵에 바로 불 끄기 — 다크는 금방 재맛이 납니다; 찬 수건, 젓기"]
+        : ["At the first gurgle: heat off, wrap the base in a cold towel, stir", "처음 꼬르륵 소리에 불 끄고, 바닥을 찬 수건으로 감싼 뒤 젓기"];
     const phases = [
       { name: ["On the Heat", "가열"], from: 0, to: cfg.heat, g0: 0, g1: 0, still: true, hint: heatHint },
       { name: ["First Flow", "추출"], from: cfg.heat, to: cfg.flow, g0: 0, g1: 0, still: true,
         hint: ["A slow honey-colored stream is perfect — lower the heat if it spurts", "꿀색의 느린 흐름이 정답 — 튀어오르면 불을 줄이기"] },
-      { name: ["Kill the Heat", "불 끄기"], from: cfg.flow, to: cfg.kill, g0: 0, g1: 0, still: true,
-        hint: ["At the first gurgle: heat off, wrap the base in a cold towel, stir", "처음 꼬르륵 소리에 불 끄고, 바닥을 찬 수건으로 감싼 뒤 젓기"] },
+      { name: ["Kill the Heat", "불 끄기"], from: cfg.flow, to: cfg.kill, g0: 0, g1: 0, still: true, hint: killHint },
     ];
     if (latte) {
       phases.push({ name: ["Milk & Pour", "우유 & 푸어"], from: cfg.kill, to: total, g0: 0, g1: 0, still: true,
@@ -1939,8 +1960,12 @@
           ? [`Froth the warm milk (shake in a jar or whisk), pour the coffee in, milk on top`, `데운 우유를 거품내고(병에 넣고 흔들기·거품기), 커피를 먼저 붓고 우유를 올리기`]
           : [`Build the glass: ${ice}g ice, ${milk}g cold milk, then the coffee on top (≈300ml total)`, `잔에 얼음 ${ice}g → 차가운 우유 ${milk}g → 커피 순서로 (총 ≈300ml)`] });
       if (m === "hot") {
-        why[0] += ` Latte: ${milk}g milk at 60°C — the 55–65°C window keeps milk sweet; past 70°C it scalds. No thermometer: hand-hot is right, steam without bubbles.`;
-        why[1] += ` 라떼: 우유 ${milk}g을 60°C로 — 55–65°C에서 우유가 가장 답니다. 70°C를 넘으면 탄내가 나요. 온도계가 없다면 손이 뜨끈한 정도, 김은 나되 기포는 없는 상태가 정답.`;
+        why[0] += ` Latte: ${milk}g milk at ${milkTemp}°C — the 55–65°C window keeps milk sweet; past 70°C it scalds. No thermometer: hand-hot is right, steam without bubbles.`;
+        why[1] += ` 라떼: 우유 ${milk}g을 ${milkTemp}°C로 — 55–65°C에서 우유가 가장 답니다. 70°C를 넘으면 탄내가 나요. 온도계가 없다면 손이 뜨끈한 정도, 김은 나되 기포는 없는 상태가 정답.`;
+        if (light) {
+          why[0] += ` ${milk}g is flat-white territory on purpose — more milk buries a delicate light roast's florals.`;
+          why[1] += ` ${milk}g은 일부러 플랫화이트 수준입니다 — 우유가 더 많으면 섬세한 라이트의 플로럴이 묻혀요.`;
+        }
       } else {
         why[0] += ` Iced latte: the glass is the budget — ${ice}g ice + ${milk}g cold milk + the coffee lands around 300ml, strong enough that the melt doesn't drown it.`;
         why[1] += ` 아이스 라떼: 잔이 기준입니다 — 얼음 ${ice}g + 차가운 우유 ${milk}g + 커피로 약 300ml. 얼음이 녹아도 묽어지지 않는 농도예요.`;
