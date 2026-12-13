@@ -645,6 +645,7 @@
     max-width: 60%;
   }
   .app.brewing .grinder-row { display: none; }
+  .app.brewing #latteRow { display: none; }
   .adjreset {
     appearance: none;
     border: 0;
@@ -913,6 +914,13 @@
     <span id="lblGrinder">Grinder</span>
     <select id="grinderSel"></select>
   </div>
+  <div class="cfg-row sec-brew" id="latteRow" hidden>
+    <span id="lblStyle">Style</span>
+    <div class="cfg-seg" id="cfgLatte">
+      <button data-v="straight">Straight</button>
+      <button data-v="latte">Latte</button>
+    </div>
+  </div>
   <div class="recipe sec-brew" id="recipe"></div>
 
   <div class="ringwrap sec-brew">
@@ -967,6 +975,10 @@
     lblBean: ["Cups", "잔수"],
     lblRoast: ["Roast", "로스팅"],
     lblProcess: ["Process", "가공"],
+    lblStyle: ["Style", "스타일"],
+    styleStraight: ["Straight", "블랙"],
+    styleLatte: ["Latte", "라떼"],
+    rMilk: ["Milk", "우유"],
     bestMethod: ["Best method", "추출 레시피"],
     start: ["Start", "시작"],
     pause: ["Pause", "일시정지"],
@@ -1896,20 +1908,36 @@
     const agitation = ["Stir the pot once before pouring", "따르기 전에 포트 안을 한 번 저어주기"];
     const why = ["The stovetop classic with the modern fixes: starting with just-boiled water in the boiler keeps the grounds from cooking while it heats, a medium-low flame with the lid open lets you watch the stream, and killing the heat at the first gurgle stops the harsh final phase — strong and syrupy, never burnt. The timings are a guide; trust the stream and the sound over the clock.",
                  "스토브탑 클래식의 현대식 보완: 보일러에 갓 끓인 물을 넣으면 가열되는 동안 원두가 익지 않고, 뚜껑을 연 중약불에서 흐름을 지켜보다가, 처음 꼬르륵 소리에 불을 끄면 거친 마지막 추출을 피합니다 — 진하고 시럽 같되 탄맛 없이. 시간은 참고용일 뿐, 시계보다 흐름과 소리를 믿으세요."];
+    const latte = mokaLatte;
     const cfg = m === "hot"
-      ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 150, flow: 290, total: 320 }
-            : { dose: 16, water: 160, ice: 0, heat: 120, flow: 230, total: 260 })
-      : (x2 ? { dose: 26, water: 240, ice: 150, heat: 150, flow: 280, total: 310 }
-            : { dose: 16, water: 130, ice: 90, heat: 120, flow: 220, total: 250 });
+      ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 150, flow: 290, kill: 320, milk: 300 }
+            : { dose: 16, water: 160, ice: 0, heat: 120, flow: 230, kill: 260, milk: 180 })
+      : (x2 ? { dose: 26, water: 240, ice: 150, heat: 150, flow: 280, kill: 310, milk: 250 }
+            : { dose: 16, water: 130, ice: 90, heat: 120, flow: 220, kill: 250, milk: 150 });
+    // Latte milk: ~60°C is the sweet spot (55–65) — past ~70°C milk scalds
+    // and loses sweetness. Iced lattes take cold milk straight over the ice.
+    const milk = latte ? cfg.milk : 0;
+    const milkTemp = latte && m === "hot" ? 60 : null;
+    const total = latte ? cfg.kill + (x2 ? 45 : 40) : cfg.kill;
+    const heatHint = latte && m === "hot"
+      ? [`Medium-low heat, lid open — meanwhile warm ${milk}g milk to 60°C (hand-hot, never boiling)`, `중약불, 뚜껑 열고 — 그동안 우유 ${milk}g을 60°C로 데우기 (손이 뜨끈한 정도, 절대 끓이지 않기)`]
+      : ["Medium-low heat, lid open — fill the boiler with just-boiled water first", "중약불, 뚜껑 열고 — 보일러에는 갓 끓인 물을 먼저"];
     const phases = [
-      { name: ["On the Heat", "가열"], from: 0, to: cfg.heat, g0: 0, g1: 0, still: true,
-        hint: ["Medium-low heat, lid open — fill the boiler with just-boiled water first", "중약불, 뚜껑 열고 — 보일러에는 갓 끓인 물을 먼저"] },
+      { name: ["On the Heat", "가열"], from: 0, to: cfg.heat, g0: 0, g1: 0, still: true, hint: heatHint },
       { name: ["First Flow", "추출"], from: cfg.heat, to: cfg.flow, g0: 0, g1: 0, still: true,
         hint: ["A slow honey-colored stream is perfect — lower the heat if it spurts", "꿀색의 느린 흐름이 정답 — 튀어오르면 불을 줄이기"] },
-      { name: ["Kill the Heat", "불 끄기"], from: cfg.flow, to: cfg.total, g0: 0, g1: 0, still: true,
-        hint: ["At the first gurgle: heat off, wrap the base in a cold towel, stir, pour", "처음 꼬르륵 소리에 불 끄고, 바닥을 찬 수건으로 감싼 뒤 저어서 따르기"] },
+      { name: ["Kill the Heat", "불 끄기"], from: cfg.flow, to: cfg.kill, g0: 0, g1: 0, still: true,
+        hint: ["At the first gurgle: heat off, wrap the base in a cold towel, stir", "처음 꼬르륵 소리에 불 끄고, 바닥을 찬 수건으로 감싼 뒤 젓기"] },
     ];
-    return { dose: cfg.dose, water: cfg.water, ice: cfg.ice, temp: 96, clicks, grindNote, total: cfg.total, phases, agitation, why };
+    if (latte) {
+      phases.push({ name: ["Milk & Pour", "우유 & 푸어"], from: cfg.kill, to: total, g0: 0, g1: 0, still: true,
+        hint: m === "hot"
+          ? [`Froth the warm milk (shake in a jar or whisk), pour the coffee in, milk on top`, `데운 우유를 거품내고(병에 넣고 흔들기·거품기), 커피를 먼저 붓고 우유를 올리기`]
+          : [`Pour ${milk}g cold milk over the ice, then the coffee on top`, `얼음 위에 차가운 우유 ${milk}g을 붓고, 그 위에 커피를 올리기`] });
+      why[0] += ` Latte: ${milk}g milk at 60°C — the 55–65°C window keeps milk sweet; past 70°C it scalds. No thermometer: hand-hot is right, steam without bubbles.`;
+      why[1] += ` 라떼: 우유 ${milk}g을 60°C로 — 55–65°C에서 우유가 가장 답니다. 70°C를 넘으면 탄내가 나요. 온도계가 없다면 손이 뜨끈한 정도, 김은 나되 기포는 없는 상태가 정답.`;
+    }
+    return { dose: cfg.dose, water: cfg.water, ice: cfg.ice, temp: 96, clicks, grindNote, total, phases, agitation, why, milk, milkTemp };
   }
 
   function buildWinton(b, m) {
@@ -2144,6 +2172,7 @@
   let customAttrs = { roast: "light", process: "washed" };
   let procOverride = null; // preset beans: the bag's actual process, when it differs from the preset's native one
   let grinderId = "comandante"; // how grind settings are displayed; recipes are stored in reference clicks
+  let mokaLatte = false; // moka pot style: straight shot or latte with milk
   let beanBrand = null; // roaster read off a scanned bag, so the same bag is recognisable later
   try {
     mode = localStorage.getItem("brew.mode") || "hot";
@@ -2157,6 +2186,7 @@
     if (po && PROC_TRAITS[po]) procOverride = po;
     const gr = localStorage.getItem("brew.grinder");
     if (gr && GRINDERS.some(g => g.id === gr)) grinderId = gr;
+    mokaLatte = localStorage.getItem("brew.latte") === "1";
     beanBrand = localStorage.getItem("brew.brand") || null;
     if (mode !== "hot" && mode !== "iced") mode = "hot";
     if (!BUILDERS[methodId]) methodId = "tuned";
@@ -2372,12 +2402,16 @@
     const icePrep = serverIce
       ? (lang === "ko" ? `얼음 ${serverIce}g 서버에 먼저` : `${serverIce}g ice in server first`)
       : "";
+    const milkPrep = r.milk
+      ? (lang === "ko" ? `우유 ${r.milk}g${r.milkTemp ? ` ${r.milkTemp}°C` : " 차갑게"}` : `${r.milk}g milk ${r.milkTemp ? `@${r.milkTemp}°C` : "cold"}`)
+      : "";
     const prep = lang === "ko"
-      ? [`커피 ${r.dose}g`, `분쇄 ${grindTxt(clicks)}`, `물 ${temp}°C`, icePrep].filter(Boolean).join(" · ")
-      : [`${r.dose}g coffee`, grindTxt(clicks), `${temp}°C`, icePrep].filter(Boolean).join(" · ");
+      ? [`커피 ${r.dose}g`, `분쇄 ${grindTxt(clicks)}`, `물 ${temp}°C`, milkPrep, icePrep].filter(Boolean).join(" · ")
+      : [`${r.dose}g coffee`, grindTxt(clicks), `${temp}°C`, milkPrep, icePrep].filter(Boolean).join(" · ");
     return {
       total: r.total,
       dose: r.dose, water: r.water, ice: r.ice, iceSplit: r.iceSplit,
+      milk: r.milk || 0, milkTemp: r.milkTemp || null,
       temp, clicks, adj: adj || null, grindNote: tx(r.grindNote),
       agitation: tx(r.agitation), why: tx(r.why),
       stats: [
@@ -2484,6 +2518,9 @@
           [ui("rRatio"), ratioCell],
           [ui("rGrind"), grindTxt(rec.clicks) + rec.grindNote],
           [ui("rWater"), `${rec.temp}°C`],
+          ...(rec.milk ? [[ui("rMilk"), rec.milkTemp
+            ? (ko ? `${rec.milk}g · ${rec.milkTemp}°C로 데우기 (55–65 — 끓이면 탄내)` : `${rec.milk}g · heat to ${rec.milkTemp}°C (55–65 — never boil)`)
+            : (ko ? `${rec.milk}g 차갑게, 얼음 위에` : `${rec.milk}g cold, over the ice`)]] : []),
           ...rec.phases.map(p => [p.name, `${fmt(p.from)}–${fmt(p.to)}`]),
           [ui("rAgitation"), rec.agitation],
         ]
@@ -2696,6 +2733,14 @@
     $("beanCardGo").onclick = () => { if (methodId !== recc.best) { methodId = recc.best; persist(); } switchTab("methods"); buildStatics(); reset(); };
 
     $("lblGrinder").textContent = ui("lblGrinder");
+    $("latteRow").hidden = methodId !== "moka";
+    if (methodId === "moka") {
+      $("lblStyle").textContent = ui("lblStyle");
+      document.querySelectorAll("#cfgLatte button").forEach(el => {
+        el.textContent = el.dataset.v === "latte" ? ui("styleLatte") : ui("styleStraight");
+        el.classList.toggle("on", (el.dataset.v === "latte") === mokaLatte);
+      });
+    }
     $("grinderSel").innerHTML = GRINDERS
       .map(g => `<option value="${g.id}"${g.id === grinderId ? " selected" : ""}>${tx(g.name)}</option>`).join("");
 
@@ -2977,6 +3022,7 @@
       localStorage.setItem("brew.custom", JSON.stringify(customAttrs));
       localStorage.setItem("brew.procOv", procOverride || "");
       localStorage.setItem("brew.grinder", grinderId);
+      localStorage.setItem("brew.latte", mokaLatte ? "1" : "0");
       localStorage.setItem("brew.brand", beanBrand || "");
     } catch (e) {}
   }
@@ -3032,6 +3078,9 @@
     buildStatics();
     render();
   });
+
+  document.querySelectorAll("#cfgLatte button").forEach(el =>
+    el.addEventListener("click", () => { mokaLatte = el.dataset.v === "latte"; refresh(true); }));
 
   $("grinderSel").addEventListener("change", (e) => {
     if (GRINDERS.some(g => g.id === e.target.value)) grinderId = e.target.value;
