@@ -1265,6 +1265,20 @@
             "블렌드는 클린함보다 밸런스가 목적입니다 — 진한 1:15 비율, 약간 낮은 온도, 이른 마무리로 항상 밀크초콜릿 존에 머뭅니다."],
     },
     {
+      id: "espresso", chip: ["Espresso Blend", "에스프레소 블렌드"], name: ["Italian Espresso Blend", "이탈리안 에스프레소 블렌드"], roast: "dark",
+      proc: ["Arabica + robusta · dark Italian roast", "아라비카+로부스타 · 다크 이탈리안 로스팅"], notes: ["Dark chocolate, caramelized sugar, heavy body", "다크초콜릿, 캐러멜라이즈드 슈가, 묵직한 바디"],
+      specs: { elev: ["Multiple origins", "여러 산지"], vari: ["Arabica + Robusta", "아라비카+로부스타"], harv: ["Year-round", "연중"] },
+      temp: 88, clicks: 22,
+      hot: { bloom: 30, p1: 62, total: 100 },
+      iced: { bloom: 30, p1: 60, total: 80 },
+      hintBloom: ["Very short bloom — dark Italian roasts open instantly", "아주 짧은 뜸 — 다크 이탈리안 로스팅은 즉시 열립니다"],
+      hintP1: ["Coarse grind, cool water — built for pressure, so go easy on it here", "굵은 분쇄, 낮은 온도 — 압력용 원두이니 드립에선 살살"],
+      hintP2: ["Stop early; robusta turns ashy past the finish", "일찍 종료 — 로부스타는 오래 끌면 재맛이 납니다"],
+      agitation: ["None — pour gently", "없음 — 부드럽게 붓기"],
+      why: ["A classic Italian espresso blend — dark-roasted arabica with a robusta kick — is built for pressure brewing, which is why the moka pot is its natural home. As a pour-over it wants the gentlest treatment: the coolest water, the coarsest grind, and an early finish.",
+            "클래식 이탈리안 에스프레소 블렌드 — 다크 로스팅 아라비카에 로부스타를 더한 — 는 압력 추출용으로 만들어져 모카포트가 홈그라운드입니다. 푸어오버로는 가장 부드럽게: 가장 낮은 온도, 가장 굵은 분쇄, 이른 마무리."],
+    },
+    {
       id: "sumatra", process: "wethulled", chip: ["Sumatra", "수마트라"], name: ["Sumatra Mandheling", "수마트라 만델링"], roast: "dark",
       proc: ["Wet-hulled · dark roast", "웻헐드 · 다크 로스팅"], notes: ["Earthy, cedar, dark cocoa", "흙내음, 시더, 다크 코코아"],
       specs: { elev: "900–1,500m", vari: "Ateng · Typica", harv: ["Oct–Mar", "10–3월"] },
@@ -1484,8 +1498,8 @@
       id: "moka", chip: ["Moka Pot", "모카포트"],
       who: ["The Italian stovetop classic — brewed the modern hot-water-start way",
             "이탈리아 스토브탑 클래식 — 현대식 뜨거운 물 스타트 방식"],
-      pick: ["Pick for a strong, espresso-style cup with no machine — needs a moka pot, not a dripper (1 cup ≈ 3-cup pot, 2 cups ≈ 6-cup)",
-             "머신 없이 진한 에스프레소 스타일 — 드리퍼가 아닌 모카포트 필요 (1잔 ≈ 3컵 포트, 2잔 ≈ 6컵)"],
+      pick: ["Pick for a strong, espresso-style cup with no machine — needs a moka pot, not a dripper (1 cup ≈ 3-cup pot, 2 cups ≈ 6-cup) — classic beans: Espresso Blend, Sumatra, Choc-Nut",
+             "머신 없이 진한 에스프레소 스타일 — 드리퍼가 아닌 모카포트 필요 (1잔 ≈ 3컵 포트, 2잔 ≈ 6컵) — 클래식 원두: 에스프레소 블렌드, 수마트라, 초코넛"],
     },
     {
       id: "rao", chip: ["Rao", "라오"],
@@ -1916,15 +1930,18 @@
       why[1] += " 라이트 로스트는 모카의 짧은 저압 추출에서 과소추출되기 쉬워, 이 원두는 한 단계 더 가늘게 갈고 처음 칙칙거릴 때까지 흐르게 둡니다 — 시큼하면 너무 길어서가 아니라 너무 빠르거나 짧았던 겁니다.";
     }
     const latte = mokaLatte;
+    // Real-pot timing: heating dominates even with a hot-water start (2:30+
+    // on a real stove) and the actual flow is short — the coffee is out in
+    // 30-45 seconds once it starts.
     let cfg = m === "hot"
-      ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 150, flow: 290, kill: 320, milk: 300 }
-            : { dose: 16, water: 160, ice: 0, heat: 120, flow: 230, kill: 260, milk: 180 })
-      : (x2 ? { dose: 26, water: 240, ice: 150, heat: 150, flow: 280, kill: 310, milk: 250 }
-            : { dose: 16, water: 130, ice: 90, heat: 120, flow: 220, kill: 250, milk: 150 });
+      ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 180, flow: 235, kill: 265, milk: 300 }
+            : { dose: 16, water: 160, ice: 0, heat: 150, flow: 190, kill: 220, milk: 180 })
+      : (x2 ? { dose: 26, water: 240, ice: 150, heat: 180, flow: 230, kill: 260, milk: 250 }
+            : { dose: 16, water: 130, ice: 90, heat: 150, flow: 185, kill: 215, milk: 150 });
     // Light roasts want the extra contact time; dark roasts go ashy if the
     // stream runs long, so their window tightens.
     if (b.roast === "light") { cfg.flow += 20; cfg.kill += 20; }
-    if (b.roast === "dark") { cfg.flow -= 10; cfg.kill -= 10; }
+    if (b.roast === "dark") { cfg.flow -= 5; cfg.kill -= 5; }
     // Latte milk: ~60°C is the sweet spot (55–65) — past ~70°C milk scalds
     // and loses sweetness. Iced lattes take cold milk straight over the ice,
     // and the glass is the budget: ice + milk + coffee must fit ~300ml, so
@@ -2048,6 +2065,8 @@
       ["ferment notes stay sweet with a cool, gentle profile", "발효 노트는 낮은 온도의 부드러운 프로파일에서 달게 유지됩니다"]);
     if (b.id === "house") return M("tuned", ["kasuya46", "hoffmann"],
       ["your baseline recipe, as-is", "기본 레시피 그대로"]);
+    if (b.id === "espresso") return M("moka", ["kalita", "jeomdrip"],
+      ["built for pressure — the moka pot is its home turf", "압력 추출용 블렌드 — 모카포트가 홈그라운드입니다"]);
     if (roast === "dark") return M("kalita", ["jeomdrip", "tuned"],
       ["the flat bed rounds out dark roasts without bitterness", "평평한 베드가 다크 로스트를 쓴맛 없이 둥글립니다"]);
     if (b.id === "blend") return M("kalita", ["tuned", "kasuya46"],
@@ -3266,6 +3285,7 @@
     if (process === "anaerobic" && (!origin || origin === "colombia")) bean = "coan";
     else if (origin) bean = origin;
     else if (honey) bean = "costarica";
+    else if (has("espresso", "에스프레소", "miscela")) bean = "espresso";
     else if (blend) bean = "blend";
     else if (roast || process) {
       bean = "custom";
