@@ -1223,6 +1223,21 @@
             "게샤의 티 같은 향은 교반에 약합니다: 다른 라이트보다 약간 낮은 온도, 스월 없이, 낮고 느린 푸어로 클린하고 플로럴하게."],
     },
     {
+      id: "yemen", process: "anaerobic", chip: ["Yemen", "예멘"], name: ["Yemen Haraaz", "예멘 하라즈"], roast: "light",
+      proc: ["Anaerobic (sealed water tanks) · light roast", "혐기성(밀폐 수조 발효) · 라이트 로스팅"],
+      notes: ["Rum, white rose, gooseberry, bubble gum", "럼, 화이트 로즈, 구스베리, 버블껌"],
+      specs: { elev: "2,100–2,200m", vari: ["Jaadi (heirloom)", "자디 (토착종)"], harv: ["Oct–Feb", "10–2월"] },
+      temp: 92, clicks: 20,
+      hot: { bloom: 50, p1: 85, total: 130 },
+      iced: { bloom: 50, p1: 78, total: 95 },
+      hintBloom: ["Long bloom — let the ferment gases out of these dense beans", "긴 뜸 — 단단한 원두에서 발효 가스를 충분히 내보내기"],
+      hintP1: ["Gentle center pours — the wild notes extract fast", "부드러운 센터 푸어 — 와일드한 향미는 빨리 추출됩니다"],
+      hintP2: ["Finish easy; the funk turns sharp if pushed", "여유 있게 마무리 — 밀어붙이면 펑크가 날카로워집니다"],
+      agitation: ["Gentle — center pours, no swirl", "부드럽게 — 센터 푸어, 스월 없음"],
+      why: ["Yemeni heirlooms grow above 2,000m, so the beans are dense like a gesha — but modern tank-fermented lots carry anaerobic funk that extracts fast and turns harsh when hot. 92°C splits the difference: hot enough to open the dense bean, cool enough to keep the rum-and-rose wildness sweet. For a classic sun-dried Yemeni lot, switch the Process setting to Natural.",
+            "예멘 토착종은 2,000m 이상에서 자라 게샤만큼 밀도가 높지만, 요즘의 수조 발효 랏은 빨리 추출되고 뜨거우면 거칠어지는 혐기성 펑크를 품고 있습니다. 92°C가 그 균형점입니다: 단단한 원두를 열기엔 충분히 뜨겁고, 럼과 장미의 와일드함을 달게 지키기엔 충분히 낮은 온도. 전통 건조 방식의 예멘 랏이라면 프로세스 설정을 내추럴로 바꾸세요."],
+    },
+    {
       id: "coan", process: "anaerobic", chip: ["Anaerobic", "무산소"], name: ["Colombia Anaerobic", "콜롬비아 무산소"], roast: "light",
       proc: ["Anaerobic natural", "무산소 내추럴"], notes: ["Berry wine, tropical funk, syrupy", "베리 와인, 트로피컬 펑크, 시럽 같은 바디"],
       specs: { elev: "1,500–1,900m", vari: "Caturra · Castillo", harv: ["Oct–Dec", "10–12월"] },
@@ -2067,6 +2082,8 @@
       ["your baseline recipe, as-is", "기본 레시피 그대로"]);
     if (b.id === "espresso") return M("moka", ["kalita", "jeomdrip"],
       ["built for pressure — the moka pot is its home turf", "압력 추출용 블렌드 — 모카포트가 홈그라운드입니다"]);
+    if (b.id === "yemen") return M("tuned", ["kasuya46", "hoffmann"],
+      ["dense 2,000m+ beans with tank-ferment funk — the bean-tuned profile balances both", "2,000m+의 단단한 원두와 수조 발효 펑크 — 원두 맞춤 프로파일이 둘 다 잡아줍니다"]);
     if (roast === "dark") return M("kalita", ["jeomdrip", "tuned"],
       ["the flat bed rounds out dark roasts without bitterness", "평평한 베드가 다크 로스트를 쓴맛 없이 둥글립니다"]);
     if (b.id === "blend") return M("kalita", ["tuned", "kasuya46"],
@@ -3235,7 +3252,7 @@
     const m = text.match(/([A-Za-z가-힣&'’.\-]{2,20}(?:[ ][A-Za-z가-힣&'’.\-]{2,20})?)[ ]*(coffee roasters|coffee roasting|coffee co\.?|coffee company|roasters|roastery|로스터스|로스터리|커피로스터스)/i);
     if (m) return (m[1] + " " + m[2]).replace(/\s+/g, " ").trim().slice(0, 32);
     // Otherwise the first line that isn't obviously origin/process/roast wording
-    const noise = /(washed|natural|anaerobic|honey|light|medium|dark|roast|blend|filter|espresso|ethiopia|kenya|colombia|brazil|guatemala|honduras|peru|mexico|rwanda|sumatra|costa|gesha|geisha|net wt|oz|kg|워시드|내추럴|무산소|허니|라이트|미디엄|다크|로스팅|블렌드|원두|에티오피아|케냐|콜롬비아|브라질)/i;
+    const noise = /(washed|natural|anaerobic|honey|light|medium|dark|roast|blend|filter|espresso|ethiopia|kenya|colombia|brazil|guatemala|honduras|peru|mexico|rwanda|sumatra|costa|gesha|geisha|yemen|haraaz|net wt|oz|kg|워시드|내추럴|무산소|허니|라이트|미디엄|다크|로스팅|블렌드|원두|에티오피아|케냐|콜롬비아|브라질)/i;
     const cand = lines.find(l => !noise.test(l) && /[A-Za-z가-힣]{2,}/.test(l) && !/^[\d\W]+$/.test(l));
     return cand || null;
   }
@@ -3249,7 +3266,8 @@
     const tags = [];
 
     let origin = null;
-    if (has("gesha", "geisha", "게샤", "게이샤", "panama", "파나마")) { origin = "gesha"; tags.push("Gesha"); }
+    if (has("yemen", "예멘", "haraaz", "haraz", "하라즈", "jaadi", "자디", "udaini", "mokha", "bani ateya")) { origin = "yemen"; tags.push("Yemen"); }
+    else if (has("gesha", "geisha", "게샤", "게이샤", "panama", "파나마")) { origin = "gesha"; tags.push("Gesha"); }
     else if (has("yirgacheffe", "예가체프", "이르가체페", "ethiopia", "에티오피아", "sidamo", "sidama", "시다모", "시다마", "guji", "구지")) { origin = "yirg"; tags.push("Ethiopia"); }
     else if (has("rwanda", "르완다", "burundi", "부룬디")) { origin = "rwanda"; tags.push("Rwanda"); }
     else if (has("kenya", "케냐", "nyeri", "니에리")) { origin = "kenya"; tags.push("Kenya"); }
@@ -3270,7 +3288,7 @@
     if (blend) tags.push(lang === "ko" ? "블렌드" : "Blend");
 
     const honey = has("honey", "허니");
-    const process = has("anaerobic", "무산소", "애너로빅", "혐기") ? "anaerobic"
+    const process = has("anaerobic", "무산소", "애너로빅", "혐기", "wassergeist") ? "anaerobic"
       : has("natural", "내추럴") ? "natural"
       : has("washed", "워시드", "수세식", "fully washed") ? "washed" : null;
     if (process) tags.push(tx(PROC_LABEL[process]));
