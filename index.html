@@ -29,7 +29,7 @@
     --iced: #557A95;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
-    --glass: rgba(250, 243, 224, 0.40); --glint: rgba(255, 255, 255, 0.75); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
+    --glass: rgba(250, 243, 224, 0.55); --glint: rgba(255, 255, 255, 0.55); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -46,7 +46,7 @@
       --iced: #8FB4C9;
       --shade: rgba(0, 0, 0, 0.55);
       --gold: #EBB457;
-      --glass: rgba(59, 51, 42, 0.38); --glint: rgba(255, 255, 255, 0.30); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
+      --glass: rgba(59, 51, 42, 0.5); --glint: rgba(255, 255, 255, 0.18); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -56,7 +56,7 @@
     color-scheme: light;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
-    --glass: rgba(250, 243, 224, 0.40); --glint: rgba(255, 255, 255, 0.75); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
+    --glass: rgba(250, 243, 224, 0.55); --glint: rgba(255, 255, 255, 0.55); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -72,7 +72,7 @@
     color-scheme: dark;
     --shade: rgba(0, 0, 0, 0.55);
     --gold: #EBB457;
-    --glass: rgba(59, 51, 42, 0.38); --glint: rgba(255, 255, 255, 0.30); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
+    --glass: rgba(59, 51, 42, 0.5); --glint: rgba(255, 255, 255, 0.18); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -87,6 +87,8 @@
   :root.iced { --accent: var(--iced); }
 
   * { box-sizing: border-box; }
+  :root { --hairline: 1px; }
+  @media (min-resolution: 2dppx) { :root { --hairline: 0.5px; } }
   html, body { margin: 0; overscroll-behavior-y: none; }
   body {
     -webkit-touch-callout: none;
@@ -130,7 +132,7 @@
 
   .langbtn {
     appearance: none;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--surface);
     color: var(--ink);
     font: 700 11.5px/1 ui-rounded, -apple-system, system-ui, sans-serif;
@@ -280,7 +282,7 @@
     width: 100%;
     text-align: left;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 12px;
     padding: 12px 14px;
     min-height: 60px;
@@ -327,7 +329,7 @@
     gap: 10px;
     margin-top: 11px;
     padding-top: 10px;
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
   }
   .rate-row .rate-label {
     font-size: 10.5px;
@@ -428,7 +430,7 @@
 
   .method {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 14px;
     overflow: hidden;
   }
@@ -472,7 +474,7 @@
     margin: 0;
     font-size: 13px;
     color: var(--muted);
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
     padding-top: 10px;
     line-height: 1.45;
   }
@@ -562,7 +564,7 @@
 
   .target {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 20px;
     padding: 13px 16px;
     text-align: center;
@@ -583,7 +585,7 @@
     align-items: center;
     gap: 12px;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 16px;
     padding: 11px 14px;
     font-size: 14px;
@@ -607,19 +609,19 @@
     position: sticky;
     bottom: 0;
     padding: 8px;
-    background: linear-gradient(165deg, var(--sheen), rgba(255, 255, 255, 0) 45%), var(--glass);
-    -webkit-backdrop-filter: blur(14px) saturate(1.25);
-    backdrop-filter: blur(14px) saturate(1.25);
-    border: 1px solid var(--line);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: var(--hairline) solid var(--line);
     border-radius: 26px;
-    box-shadow: inset 0 1px 0 var(--glint), 0 10px 30px -12px var(--shade);
+    box-shadow: inset 0 0.5px 0 var(--glint), 0 8px 24px -14px var(--shade);
   }
   .btn {
     appearance: none;
     border: 0;
     border-radius: 18px;
     font: 700 19px/1 var(--display);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     padding: 18px 0;
     cursor: pointer;
   }
@@ -630,22 +632,22 @@
   .btn.primary {
     color: var(--accent-ink);
     background: var(--accent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, white), var(--accent) 55%);
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 12px 20px -10px var(--shade);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 93%, white), var(--accent) 60%);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 8px 16px -10px var(--shade);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                0 4px 0 color-mix(in srgb, var(--accent) 62%, black),
-                0 12px 20px -10px var(--shade);
+                0 3px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 8px 16px -10px var(--shade);
   }
   .btn.primary:active {
-    transform: translateY(4px);
+    transform: translateY(3px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                0 1px 0 color-mix(in srgb, var(--accent) 62%, black),
+                0 1px 0 color-mix(in srgb, var(--accent) 72%, black),
                 0 4px 10px -8px var(--shade);
   }
-  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; }
-  .btn.ghost, .dialin-row button { box-shadow: 0 3px 0 var(--key-edge); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: var(--hairline) solid var(--line); font-size: 14px; }
+  .btn.ghost, .dialin-row button { box-shadow: 0 2px 0 var(--key-edge); }
   .btn.ghost:active, .dialin-row button:active {
-    transform: translateY(3px);
+    transform: translateY(2px);
     box-shadow: 0 0 0 var(--key-edge);
   }
 
@@ -707,7 +709,7 @@
   }
   .grinder-row select {
     appearance: none;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--surface);
     color: var(--ink);
     font: 600 12.5px/1 -apple-system, system-ui, sans-serif;
@@ -732,7 +734,7 @@
   .dialin-row button {
     appearance: none;
     flex: 1;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--bg);
     color: var(--ink);
     font: 600 12.5px/1.3 ui-rounded, -apple-system, system-ui, sans-serif;
@@ -747,7 +749,7 @@
     font-size: 13px;
     line-height: 1.45;
     color: var(--muted);
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
     padding-top: 9px;
   }
   .dialin-note em { font-style: normal; color: var(--accent); font-weight: 600; }
@@ -774,12 +776,12 @@
     width: min(396px, calc(100% - 24px));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: linear-gradient(165deg, var(--sheen), rgba(255, 255, 255, 0) 45%), var(--glass);
-    -webkit-backdrop-filter: blur(14px) saturate(1.25);
-    backdrop-filter: blur(14px) saturate(1.25);
-    border: 1px solid var(--line);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: var(--hairline) solid var(--line);
     border-radius: 28px;
-    box-shadow: inset 0 1px 0 var(--glint), 0 10px 30px -12px var(--shade);
+    box-shadow: inset 0 0.5px 0 var(--glint), 0 8px 24px -14px var(--shade);
     padding: 6px;
     z-index: 50;
   }
@@ -802,14 +804,10 @@
     cursor: pointer;
   }
   .tabbar button .ico { line-height: 0; }
-  .tabbar button .ico svg { width: 22px; height: 22px; display: block; }
-  .tabbar button .lbl { font-size: 13px; font-weight: 700; }
-  .tabbar button.on {
-    color: var(--accent);
-    background: var(--track);
-  }
-  .tabbar button.on .lbl { font-weight: 800; }
-  .tabbar button.on .ico { transform: scale(1.12); }
+  .tabbar button .ico svg { width: 24px; height: 24px; display: block; }
+  .tabbar button .lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+  .tabbar button.on { color: var(--accent); }
+  .tabbar button.on .lbl { font-weight: 700; }
   .app.brewing .tabbar { display: none; }
 
   /* Tab visibility matrix */
@@ -821,7 +819,7 @@
 
   .gcard {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 18px;
     padding: 14px 15px;
   }
@@ -856,7 +854,7 @@
     color: var(--ink);
   }
   .bc-hero .sep { color: var(--accent); font-weight: 400; padding: 0 2px; }
-  .bc-table { margin: 13px 0 11px; border-top: 1px solid var(--line); }
+  .bc-table { margin: 13px 0 11px; border-top: var(--hairline) solid var(--line); }
   .bc-trow {
     display: flex;
     align-items: baseline;
@@ -897,16 +895,16 @@
   }
   .bc-method, .gstart {
     background: var(--accent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 86%, white), var(--accent) 55%);
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 93%, white), var(--accent) 60%);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                0 4px 0 color-mix(in srgb, var(--accent) 62%, black),
-                0 12px 20px -10px var(--shade);
+                0 3px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 8px 16px -10px var(--shade);
   }
   .bc-method:active, .gstart:active {
-    transform: translateY(4px);
+    transform: translateY(3px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-                0 1px 0 color-mix(in srgb, var(--accent) 62%, black),
+                0 1px 0 color-mix(in srgb, var(--accent) 72%, black),
                 0 4px 10px -8px var(--shade);
   }
   .gstart {
@@ -2776,7 +2774,11 @@
     // plain repaint everywhere else and under reduced motion.
     if (t !== tab && document.startViewTransition &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(apply);
+      const vt = document.startViewTransition(apply);
+      // A skipped transition rejects these promises; the tab change
+      // itself has already applied, so swallow the noise.
+      vt.finished.catch(() => {});
+      vt.ready.catch(() => {});
     } else {
       apply();
     }
