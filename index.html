@@ -478,12 +478,23 @@
   .ringwrap { position: relative; margin: 2px auto 0; width: min(72vw, 280px); }
   .ringwrap svg { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
   .ring-track { stroke: var(--track); }
+  /* Faint arc marking the span of the current phase on the dial */
+  .ring-phase { stroke: var(--accent); opacity: 0.22; }
   .ring-fill {
     stroke: var(--accent);
     transition: stroke 0.3s;
     stroke-linecap: round;
   }
   .ring-tick { stroke: var(--bg); }
+  /* Last seconds of a phase: the dial asks for attention */
+  .ringwrap.ending .subclock { color: var(--accent); font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ringwrap.ending .ring-fill { animation: ringPulse 1s ease-in-out infinite; }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+  }
   .center {
     position: absolute;
     inset: 0;
@@ -927,6 +938,7 @@
   <div class="ringwrap sec-brew">
     <svg viewBox="0 0 280 280" aria-hidden="true">
       <circle class="ring-track" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
+      <circle class="ring-phase" id="ringPhase" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
       <circle class="ring-fill" id="ringFill" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
       <g id="ticks"></g>
     </svg>
@@ -2507,6 +2519,13 @@
   const ringFill = $("ringFill");
   ringFill.style.strokeDasharray = CIRC;
   ringFill.style.strokeDashoffset = CIRC;
+  const ringPhase = $("ringPhase");
+  const ringWrap = document.querySelector(".ringwrap");
+  function setPhaseArc(from, to, total) {
+    const len = Math.max(0, (to - from) / total) * CIRC;
+    ringPhase.style.strokeDasharray = `${len} ${CIRC}`;
+    ringPhase.style.strokeDashoffset = -(from / total) * CIRC;
+  }
 
   function fmt(s) {
     s = Math.max(0, Math.round(s));
@@ -2851,6 +2870,8 @@
     ringFill.style.strokeDashoffset = CIRC * (1 - sec / rec.total);
 
     if (finished) {
+      setPhaseArc(0, 0, 1);
+      ringWrap.classList.remove("ending");
       $("phaseLabel").textContent = ui("finished");
       $("subclock").innerHTML = "&nbsp;";
       $("targetBig").innerHTML = ko ? `총 <em>${rec.water}g</em>` : `<em>${rec.water}g</em> total`;
@@ -2885,6 +2906,11 @@
     const i = phaseAt(rec, sec);
     const p = rec.phases[i];
     const active = running || elapsed > 0;
+    setPhaseArc(p.from, p.to, rec.total);
+    // Nudge in the last seconds of a phase (not the final one — the
+    // finish chime owns that moment, and tiny phases stay calm).
+    ringWrap.classList.toggle("ending",
+      running && i < rec.phases.length - 1 && p.to - p.from >= 12 && p.to - sec <= 5);
     $("phaseLabel").textContent = active ? p.name : ui("ready");
     $("subclock").textContent = active
       ? (ko ? `다음까지 ${fmt(Math.ceil(p.to - sec))}` : `next in ${fmt(Math.ceil(p.to - sec))}`)
