@@ -29,6 +29,7 @@
     --iced: #557A95;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
+    --glass: rgba(250, 243, 224, 0.55); --glint: rgba(255, 255, 255, 0.55); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -45,6 +46,7 @@
       --iced: #8FB4C9;
       --shade: rgba(0, 0, 0, 0.55);
       --gold: #EBB457;
+      --glass: rgba(59, 51, 42, 0.5); --glint: rgba(255, 255, 255, 0.18); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -54,6 +56,7 @@
     color-scheme: light;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
+    --glass: rgba(250, 243, 224, 0.55); --glint: rgba(255, 255, 255, 0.55); --sheen: rgba(255, 255, 255, 0.5); --key-edge: rgba(74, 64, 58, 0.25);
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -69,6 +72,7 @@
     color-scheme: dark;
     --shade: rgba(0, 0, 0, 0.55);
     --gold: #EBB457;
+    --glass: rgba(59, 51, 42, 0.5); --glint: rgba(255, 255, 255, 0.18); --sheen: rgba(255, 255, 255, 0.13); --key-edge: rgba(0, 0, 0, 0.5);
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -83,6 +87,8 @@
   :root.iced { --accent: var(--iced); }
 
   * { box-sizing: border-box; }
+  :root { --hairline: 1px; }
+  @media (min-resolution: 2dppx) { :root { --hairline: 0.5px; } }
   html, body { margin: 0; overscroll-behavior-y: none; }
   body {
     -webkit-touch-callout: none;
@@ -126,7 +132,7 @@
 
   .langbtn {
     appearance: none;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--surface);
     color: var(--ink);
     font: 700 11.5px/1 ui-rounded, -apple-system, system-ui, sans-serif;
@@ -187,11 +193,14 @@
   .chip.scan { border-style: dashed; border-color: var(--line); }
   /* Press feedback: every tappable control compresses slightly, smoothly */
   .chip, .seg button, .mini-seg button, .cfg-seg button, .tabbar button,
-  .btn, .dialin-row button, .histrow, .bc-method, .stars .star {
-    transition: transform 0.08s ease;
+  .histrow, .stars .star {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .chip:active, .seg button:active, .mini-seg button:active,
-  .cfg-seg button:active, .tabbar button:active { transform: scale(0.96); }
+  .cfg-seg button:active, .tabbar button:active {
+    transform: scale(0.93);
+    transition-duration: 0.06s;
+  }
   .chiprow.methods { margin-top: -6px; }
   .chiprow.methods .chip { font-size: 16px; padding: 0 14px; }
   /* Beans & Methods live on their own tabs now — show every option in a
@@ -213,6 +222,22 @@
     padding: 0 11px;
     border-radius: 10px;
   }
+  /* Liquid selection: one accent pill glides and morphs to the chosen chip */
+  #beans, #methods { position: relative; }
+  .chip-thumb {
+    position: absolute;
+    z-index: 0;
+    background: var(--accent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 4px -1px var(--shade);
+    transition: left 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.4s cubic-bezier(0.34, 1.4, 0.64, 1),
+                width 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), height 0.4s cubic-bezier(0.34, 1.4, 0.64, 1),
+                background-color 0.3s;
+    pointer-events: none;
+    border-radius: 12px;
+  }
+  #beans .chip-thumb { border-radius: 10px; }
+  #beans .chip, #methods .chip { position: relative; z-index: 1; }
+  #beans .chip.on, #methods .chip.on { background: transparent; border-color: transparent; }
   .pagetitle-row {
     display: flex;
     align-items: center;
@@ -244,6 +269,7 @@
   .mini-seg {
     display: grid;
     grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     background: var(--track);
     border-radius: 999px;
     padding: 2px;
@@ -262,6 +288,28 @@
   }
   .mini-seg button.on { background: var(--accent); color: var(--accent-ink); }
 
+  /* Liquid slider: the accent thumb glides between the two options on a
+     spring, recoloring with the mode. Browsers without :has() keep the
+     plain instant fill above. */
+  @supports selector(:has(*)) {
+    .seg, .mini-seg { position: relative; isolation: isolate; }
+    .seg::before, .mini-seg::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 4px -1px var(--shade);
+      transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.3s;
+    }
+    .seg::before { top: 3px; left: 3px; bottom: 3px; width: calc(50% - 3px); }
+    .mini-seg::before { top: 2px; left: 2px; bottom: 2px; width: calc(50% - 2px); }
+    .seg:has(button:last-of-type.on)::before,
+    .mini-seg:has(button:last-of-type.on)::before { transform: translateX(100%); }
+    .seg button, .mini-seg button { position: relative; z-index: 1; transition: color 0.25s; }
+    .seg button.on, .mini-seg button.on { background: transparent; }
+  }
+
   .histlist { display: flex; flex-direction: column; gap: 8px; }
   .histlist[hidden] { display: none; }
   .app.brewing .histlist { display: none; }
@@ -273,7 +321,7 @@
     width: 100%;
     text-align: left;
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 12px;
     padding: 12px 14px;
     min-height: 60px;
@@ -320,7 +368,7 @@
     gap: 10px;
     margin-top: 11px;
     padding-top: 10px;
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
   }
   .rate-row .rate-label {
     font-size: 10.5px;
@@ -418,10 +466,30 @@
     white-space: nowrap;
   }
   .cfg-seg button.on { background: var(--accent); color: var(--accent-ink); }
+  @supports selector(:has(*)) {
+    .cfg-seg { position: relative; isolation: isolate; }
+    .cfg-seg::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 3px; left: 3px; bottom: 3px;
+      width: calc((100% - 6px) / 2);
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 1px 4px -1px var(--shade);
+      transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1), background-color 0.3s;
+    }
+    .cfg-seg:has(> button:nth-child(3))::before { width: calc((100% - 6px) / 3); }
+    .cfg-seg:has(> button:nth-child(2).on)::before { transform: translateX(100%); }
+    .cfg-seg:has(> button:nth-child(3).on)::before { transform: translateX(200%); }
+    .cfg-seg:not(:has(button.on))::before { opacity: 0; }
+    .cfg-seg button { position: relative; z-index: 1; transition: color 0.25s; }
+    .cfg-seg button.on { background: transparent; }
+  }
 
   .method {
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     border-radius: 14px;
     overflow: hidden;
   }
@@ -465,7 +533,7 @@
     margin: 0;
     font-size: 13px;
     color: var(--muted);
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
     padding-top: 10px;
     line-height: 1.45;
   }
@@ -476,20 +544,17 @@
     gap: 8px;
   }
   .stat {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 6px 8px;
+    padding: 4px 0 2px;
     text-align: center;
   }
   .stat b {
     display: block;
-    font: 700 17px/1.2 var(--display);
+    font: 700 21px/1.15 var(--display);
     font-variant-numeric: tabular-nums;
   }
   .stat span {
     display: block;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     color: var(--muted);
     letter-spacing: 0.12em;
@@ -558,8 +623,8 @@
 
   .target {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border: var(--hairline) solid var(--line);
+    border-radius: 20px;
     padding: 13px 16px;
     text-align: center;
   }
@@ -579,8 +644,8 @@
     align-items: center;
     gap: 12px;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: var(--hairline) solid var(--line);
+    border-radius: 16px;
     padding: 11px 14px;
     font-size: 14px;
     opacity: 0.62;
@@ -598,25 +663,52 @@
   .controls {
     display: grid;
     grid-template-columns: 1fr 96px;
-    gap: 10px;
+    gap: 8px;
     margin-top: auto;
     position: sticky;
     bottom: 0;
-    padding: 16px 0 max(10px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 62%, transparent);
+    padding: 8px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: var(--hairline) solid var(--line);
+    border-radius: 26px;
+    box-shadow: inset 0 0.5px 0 var(--glint), 0 8px 24px -14px var(--shade);
   }
   .btn {
     appearance: none;
     border: 0;
-    border-radius: 14px;
+    border-radius: 18px;
     font: 700 19px/1 var(--display);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.01em;
     padding: 18px 0;
     cursor: pointer;
   }
-  .btn:active { transform: scale(0.98); }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 16px -7px var(--shade); }
-  .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; }
+  /* 3D keycaps: raised on a bottom edge, they physically depress on press */
+  .btn, .bc-method, .gstart, .dialin-row button {
+    transition: transform 0.07s ease, box-shadow 0.07s ease;
+  }
+  .btn.primary {
+    color: var(--accent-ink);
+    background: var(--accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 93%, white), var(--accent) 60%);
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 8px 16px -10px var(--shade);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 3px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 8px 16px -10px var(--shade);
+  }
+  .btn.primary:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 1px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 4px 10px -8px var(--shade);
+  }
+  .btn.ghost { background: var(--surface); color: var(--ink); border: var(--hairline) solid var(--line); font-size: 14px; }
+  .btn.ghost, .dialin-row button { box-shadow: 0 2px 0 var(--key-edge); }
+  .btn.ghost:active, .dialin-row button:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--key-edge);
+  }
 
   .onboard {
     background: var(--surface);
@@ -676,7 +768,7 @@
   }
   .grinder-row select {
     appearance: none;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--surface);
     color: var(--ink);
     font: 600 12.5px/1 -apple-system, system-ui, sans-serif;
@@ -701,7 +793,7 @@
   .dialin-row button {
     appearance: none;
     flex: 1;
-    border: 1px solid var(--line);
+    border: var(--hairline) solid var(--line);
     background: var(--bg);
     color: var(--ink);
     font: 600 12.5px/1.3 ui-rounded, -apple-system, system-ui, sans-serif;
@@ -710,14 +802,13 @@
     border-radius: 12px;
     cursor: pointer;
   }
-  .dialin-row button:active { transform: scale(0.97); }
   .dialin-row button b { display: block; font-size: 18px; margin-bottom: 3px; }
   .dialin-note {
     margin-top: 10px;
     font-size: 13px;
     line-height: 1.45;
     color: var(--muted);
-    border-top: 1px solid var(--line);
+    border-top: var(--hairline) solid var(--line);
     padding-top: 9px;
   }
   .dialin-note em { font-style: normal; color: var(--accent); font-weight: 600; }
@@ -738,14 +829,23 @@
   /* ---- iOS-style bottom tab bar ---- */
   .tabbar {
     position: fixed;
-    left: 0; right: 0; bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: min(396px, calc(100% - 24px));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -5px 18px -10px var(--shade);
-    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: var(--hairline) solid var(--line);
+    border-radius: 28px;
+    box-shadow: inset 0 0.5px 0 var(--glint), 0 8px 24px -14px var(--shade);
+    padding: 6px;
     z-index: 50;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tabbar, .controls { background: var(--surface); }
   }
   .tabbar button {
     appearance: none;
@@ -759,18 +859,14 @@
     gap: 3px;
     padding: 6px 0 5px;
     min-height: 50px;
-    border-radius: 12px;
+    border-radius: 22px;
     cursor: pointer;
   }
   .tabbar button .ico { line-height: 0; }
-  .tabbar button .ico svg { width: 22px; height: 22px; display: block; }
-  .tabbar button .lbl { font-size: 13px; font-weight: 700; }
-  .tabbar button.on {
-    color: var(--accent);
-    background: var(--track);
-  }
-  .tabbar button.on .lbl { font-weight: 800; }
-  .tabbar button.on .ico { transform: scale(1.12); }
+  .tabbar button .ico svg { width: 24px; height: 24px; display: block; }
+  .tabbar button .lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+  .tabbar button.on { color: var(--accent); }
+  .tabbar button.on .lbl { font-weight: 700; }
   .app.brewing .tabbar { display: none; }
 
   /* Tab visibility matrix */
@@ -782,8 +878,8 @@
 
   .gcard {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    border: var(--hairline) solid var(--line);
+    border-radius: 18px;
     padding: 14px 15px;
   }
   .gcard h3 {
@@ -817,7 +913,7 @@
     color: var(--ink);
   }
   .bc-hero .sep { color: var(--accent); font-weight: 400; padding: 0 2px; }
-  .bc-table { margin: 13px 0 11px; border-top: 1px solid var(--line); }
+  .bc-table { margin: 13px 0 11px; border-top: var(--hairline) solid var(--line); }
   .bc-trow {
     display: flex;
     align-items: baseline;
@@ -856,7 +952,20 @@
     border-radius: 14px;
     cursor: pointer;
   }
-  .bc-method:active { transform: scale(0.98); }
+  .bc-method, .gstart {
+    background: var(--accent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 93%, white), var(--accent) 60%);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 3px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 8px 16px -10px var(--shade);
+  }
+  .bc-method:active, .gstart:active {
+    transform: translateY(3px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35),
+                0 1px 0 color-mix(in srgb, var(--accent) 72%, black),
+                0 4px 10px -8px var(--shade);
+  }
   .gstart {
     appearance: none;
     border: 0;
@@ -868,10 +977,10 @@
     cursor: pointer;
   }
 
-  .app { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
-  .app.brewing { padding-bottom: 6px; }
-  .app .controls { bottom: calc(59px + env(safe-area-inset-bottom)); }
-  .app.brewing .controls { bottom: 0; }
+  .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .app.brewing { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .app .controls { bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .app.brewing .controls { bottom: calc(10px + env(safe-area-inset-bottom)); }
 
   /* After dial-in applies, the recipe numbers announce they changed */
   .recipe.flash .stat b { animation: statFlash 0.9s ease; }
@@ -2571,6 +2680,31 @@
   ringFill.style.strokeDashoffset = CIRC;
   const ringPhase = $("ringPhase");
   const ringWrap = document.querySelector(".ringwrap");
+  const chipThumbPrev = {};
+  function placeChipThumbs() {
+    for (const cid of ["beans", "methods"]) {
+      const c = $(cid);
+      if (!c || c.offsetParent === null) continue; // hidden tab: no layout to measure
+      const on = c.querySelector(".chip.on");
+      let th = c.querySelector(".chip-thumb");
+      if (!on) { if (th) th.remove(); delete chipThumbPrev[cid]; continue; }
+      const t = { left: on.offsetLeft, top: on.offsetTop, width: on.offsetWidth, height: on.offsetHeight };
+      if (!th) {
+        // Grid was rebuilt: recreate the thumb at its last known spot,
+        // commit that position, then glide to the new selection.
+        th = document.createElement("div");
+        th.className = "chip-thumb";
+        c.prepend(th);
+        const f = chipThumbPrev[cid] || t;
+        th.style.left = f.left + "px"; th.style.top = f.top + "px";
+        th.style.width = f.width + "px"; th.style.height = f.height + "px";
+        void th.offsetWidth;
+      }
+      th.style.left = t.left + "px"; th.style.top = t.top + "px";
+      th.style.width = t.width + "px"; th.style.height = t.height + "px";
+      chipThumbPrev[cid] = t;
+    }
+  }
   function flashRecipe() {
     const el = $("recipe");
     el.classList.remove("flash");
@@ -2717,6 +2851,7 @@
       tab = t;
       document.querySelector(".app").dataset.tab = t;
       document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+      placeChipThumbs();
       updatePageTitle();
       window.scrollTo({ top: 0 });
     };
@@ -2724,7 +2859,11 @@
     // plain repaint everywhere else and under reduced motion.
     if (t !== tab && document.startViewTransition &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(apply);
+      const vt = document.startViewTransition(apply);
+      // A skipped transition rejects these promises; the tab change
+      // itself has already applied, so swallow the noise.
+      vt.finished.catch(() => {});
+      vt.ready.catch(() => {});
     } else {
       apply();
     }
@@ -2816,6 +2955,7 @@
     const recc = recommendFor(b, null, procOverride);
     $("methods").innerHTML = METHODS
       .map(x => `<button class="chip${x.id === methodId ? " on" : ""}" data-method="${x.id}" role="tab" aria-selected="${x.id === methodId}">${x.id === recc.best ? STAR + " " : ""}${tx(x.chip)}</button>`).join("");
+    placeChipThumbs();
     $("beaninfo").hidden = true; // folded into the collapsible info row
     const mi = METHODS.find(x => x.id === methodId);
     const recLine = methodId === recc.best
