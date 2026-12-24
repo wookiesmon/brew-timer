@@ -29,6 +29,7 @@
     --iced: #557A95;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
+    --glass: rgba(250, 243, 224, 0.66);
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -45,6 +46,7 @@
       --iced: #8FB4C9;
       --shade: rgba(0, 0, 0, 0.55);
       --gold: #EBB457;
+      --glass: rgba(59, 51, 42, 0.62);
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -54,6 +56,7 @@
     color-scheme: light;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
+    --glass: rgba(250, 243, 224, 0.66);
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -69,6 +72,7 @@
     color-scheme: dark;
     --shade: rgba(0, 0, 0, 0.55);
     --gold: #EBB457;
+    --glass: rgba(59, 51, 42, 0.62);
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -188,10 +192,13 @@
   /* Press feedback: every tappable control compresses slightly, smoothly */
   .chip, .seg button, .mini-seg button, .cfg-seg button, .tabbar button,
   .btn, .dialin-row button, .histrow, .bc-method, .stars .star {
-    transition: transform 0.08s ease;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .chip:active, .seg button:active, .mini-seg button:active,
-  .cfg-seg button:active, .tabbar button:active { transform: scale(0.96); }
+  .cfg-seg button:active, .tabbar button:active {
+    transform: scale(0.93);
+    transition-duration: 0.06s;
+  }
   .chiprow.methods { margin-top: -6px; }
   .chiprow.methods .chip { font-size: 16px; padding: 0 14px; }
   /* Beans & Methods live on their own tabs now — show every option in a
@@ -476,20 +483,17 @@
     gap: 8px;
   }
   .stat {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 9px 6px 8px;
+    padding: 4px 0 2px;
     text-align: center;
   }
   .stat b {
     display: block;
-    font: 700 17px/1.2 var(--display);
+    font: 700 21px/1.15 var(--display);
     font-variant-numeric: tabular-nums;
   }
   .stat span {
     display: block;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     color: var(--muted);
     letter-spacing: 0.12em;
@@ -559,7 +563,7 @@
   .target {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 20px;
     padding: 13px 16px;
     text-align: center;
   }
@@ -580,7 +584,7 @@
     gap: 12px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 11px 14px;
     font-size: 14px;
     opacity: 0.62;
@@ -608,7 +612,7 @@
   .btn {
     appearance: none;
     border: 0;
-    border-radius: 14px;
+    border-radius: 20px;
     font: 700 19px/1 var(--display);
     letter-spacing: 0.04em;
     padding: 18px 0;
@@ -738,14 +742,23 @@
   /* ---- iOS-style bottom tab bar ---- */
   .tabbar {
     position: fixed;
-    left: 0; right: 0; bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: min(396px, calc(100% - 24px));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    box-shadow: 0 -5px 18px -10px var(--shade);
-    padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 10px 30px -12px var(--shade);
+    padding: 6px;
     z-index: 50;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tabbar { background: var(--surface); }
   }
   .tabbar button {
     appearance: none;
@@ -759,7 +772,7 @@
     gap: 3px;
     padding: 6px 0 5px;
     min-height: 50px;
-    border-radius: 12px;
+    border-radius: 22px;
     cursor: pointer;
   }
   .tabbar button .ico { line-height: 0; }
@@ -783,7 +796,7 @@
   .gcard {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 18px;
     padding: 14px 15px;
   }
   .gcard h3 {
@@ -868,9 +881,9 @@
     cursor: pointer;
   }
 
-  .app { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .app.brewing { padding-bottom: 6px; }
-  .app .controls { bottom: calc(59px + env(safe-area-inset-bottom)); }
+  .app .controls { bottom: calc(78px + env(safe-area-inset-bottom)); }
   .app.brewing .controls { bottom: 0; }
 
   /* After dial-in applies, the recipe numbers announce they changed */
