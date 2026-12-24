@@ -104,7 +104,7 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("no horizontal scroll at 320 px", !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
 
     // 8. Offline: the app reloads with the network off
-    await p.waitForTimeout(800); await p.reload(); await p.waitForTimeout(500);
+    await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 5000 }).catch(() => {});
     await ctx.setOffline(true); await p.reload();
     check("app loads offline", (await p.title()).startsWith("Ebb"));
     await ctx.setOffline(false);

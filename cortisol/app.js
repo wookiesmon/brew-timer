@@ -697,7 +697,13 @@ function syncFromHash(){
 /* ---------- nav ---------- */
 function show(tab){
   const cur = document.querySelector("nav.tabs [aria-selected=true]");
-  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduce) { document.startViewTransition(() => showNow(tab)); return; }
+  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduce) {
+    // A transition can be cancelled (e.g. the phone rotates mid-fade); the tab must still switch.
+    const vt = document.startViewTransition(() => showNow(tab));
+    vt.ready.catch(() => {}); vt.finished.catch(() => {});
+    vt.updateCallbackDone.catch(() => showNow(tab));
+    return;
+  }
   showNow(tab);
 }
 function showNow(tab){
