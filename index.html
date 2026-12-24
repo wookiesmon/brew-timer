@@ -859,6 +859,11 @@
     0%, 35% { color: var(--accent); }
   }
 
+  /* Tab switches cross-fade via the View Transitions API; the tab bar
+     snapshots separately so it stays put while the content fades. */
+  .tabbar { view-transition-name: tabbar; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; }
+
   @media (prefers-reduced-motion: reduce) {
     * {
       transition: none !important;
@@ -2684,11 +2689,21 @@
     $("pageTitle").textContent = ui(key);
   }
   function switchTab(t) {
-    tab = t;
-    document.querySelector(".app").dataset.tab = t;
-    document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-    updatePageTitle();
-    window.scrollTo({ top: 0 });
+    const apply = () => {
+      tab = t;
+      document.querySelector(".app").dataset.tab = t;
+      document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+      updatePageTitle();
+      window.scrollTo({ top: 0 });
+    };
+    // Cross-fade between tabs where the View Transitions API exists;
+    // plain repaint everywhere else and under reduced motion.
+    if (t !== tab && document.startViewTransition &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
   document.querySelectorAll(".tabbar button").forEach(b =>
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
