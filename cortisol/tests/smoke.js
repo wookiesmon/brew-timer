@@ -1,0 +1,137 @@
+// Ebb end-to-end smoke test. Run from the repo root:
+//   node cortisol/tests/smoke.js
+// It serves the repo itself, drives the app in Chromium (Playwright) at phone
+// size, and exits non-zero on the first failure. The Living Bot runs this
+// before and after every change; add a check here for anything you build.
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
+const results = [];
+const check = (name, ok, detail = "") => { results.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); };
+
+function serve() {
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      let p = decodeURIComponent(req.url.split("?")[0]);
+      if (p.endsWith("/")) p += "index.html";
+      const file = path.join(ROOT, p);
+      if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); return res.end("not found"); }
+      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+      fs.createReadStream(file).pipe(res);
+    }).listen(0, () => resolve(srv));
+  });
+}
+const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+(async () => {
+  const srv = await serve();
+  const URL = `http://localhost:${srv.address().port}/cortisol/`;
+  const browser = await chromium.launch();
+  try {
+    // 1. Onboarding with a full profile (en-US → imperial units)
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", permissions: ["clipboard-read", "clipboard-write"] });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(e.message));
+    p.on("console", (m) => { if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+    await p.goto(URL);
+    check("onboarding opens on first visit", await p.isVisible("#onboard"));
+    await p.click("#obNext");
+    check("18+ confirmation is required", (await p.textContent("#obStep")).includes("1"));
+    await p.check("#obAdult"); await p.click("#obNext");
+    await p.fill("#obAge", "51"); await p.click("[data-o=sex][data-v=m]");
+    await p.fill("#obFt", "5"); await p.fill("#obIn", "9"); await p.fill("#obWeight", "180"); await p.fill("#obWaist", "38");
+    await p.click("#obNext");
+    await p.fill("#obWake", "08:00"); await p.fill("#obBed", "00:00"); await p.fill("#obWs", "10:00"); await p.fill("#obWe", "18:00");
+    await p.click("[data-o=lunch][data-v=out]"); await p.fill("#obDinner", "19:00"); await p.click("#obNext");
+    await p.click("[data-o=act][data-v=yoga]"); for (const d of [1, 3, 5]) await p.click(`[data-o=day][data-v="${d}"]`);
+    await p.fill("#obActT", "18:30"); await p.click("#obNext");
+    await p.click("[data-o=wear][data-v=apple]"); await p.click("#obNext");
+    check("pregnancy question hidden for men", !(await p.$("[data-obflag=preg]")));
+    await p.click("#obNext");
+    const summary = (await p.$$eval("#obBody li", (l) => l.map((x) => x.textContent))).join(" | ");
+    check("summary times caffeine 10 h before bed", summary.includes("2:00 PM"), summary.slice(0, 80));
+    await p.click("#obNext");
+
+    // 2. Today: habits timed from the schedule, score moves when ticked
+    const labels = await p.$$eval(".habit .l", (l) => l.map((x) => x.textContent));
+    check("habits are timed from the profile", labels.some((x) => x.includes("Up at 8:00 AM")) && labels.some((x) => x.includes("Lights out by 12:00 AM")));
+    const before = await p.textContent("#score");
+    await p.click(".habit >> nth=0"); await p.click(".habit >> nth=1");
+    check("ticking habits raises the Calm Score", Number(await p.textContent("#score")) > Number(before));
+
+    // 3. Daily check-in saves and shows on Today
+    await p.click("#checkinCard [data-go]"); await p.click("#ciEnergy button >> nth=3"); await p.fill("#ciSleep", "7.5"); await p.click("#ciSave");
+    const shown = await p.waitForFunction(() => document.querySelector("#checkinSummary").textContent.includes("7.5"), null, { timeout: 3000 }).then(() => true, () => false);
+    check("check-in summary appears on Today", shown);
+
+    // 4. Apple Health sync from the clipboard (region-formatted numbers)
+    const y = ymd(new Date(Date.now() - 864e5));
+    await p.evaluate((t) => navigator.clipboard.writeText(t), JSON.stringify({ ebb: 1, date: y, steps: "9,412", sleep: "7,3", hrv: "44", rhr: "57" }));
+    await p.click("[data-sync=paste]"); await p.waitForTimeout(200);
+    const synced = await p.evaluate((y) => JSON.parse(localStorage.getItem("ebb.v1")).days[y].health, y);
+    check("Health sync parses 9,412 steps and 7,3 h sleep", synced && synced.steps === 9412 && synced.sleep === 7.3);
+
+    // 5. My supplements: upper-limit and interaction warnings
+    await p.click("nav [data-tab=plan]");
+    const add = async (id, dose) => { await p.click("#stackAdd"); await p.click(`[data-pick=${id}]`); if (dose != null) await p.fill("#spDose", String(dose)); await p.click("#spSave"); };
+    await add("vit_d3", 5000); await add("ginkgo"); await add("fish_oil");
+    const card = await p.textContent("#stackCard");
+    check("vitamin D over 4,000 IU is flagged", card.includes("upper limit"));
+    check("ginkgo + fish oil bleeding warning", /thin the blood/.test(card));
+
+    // 5b. Stressed-now reset: 1-minute preset, tension before/after, what was happening
+    await p.click("nav [data-tab=today]"); await p.click("#sosBtn");
+    await p.waitForFunction(() => document.querySelector("#v-breathe").classList.contains("on"));
+    check("SOS opens a 1-minute reset", await p.evaluate(() => bDur === 60 && bPreset.id === "sigh"));
+    await p.click('#tension [data-tk=pre][data-v="7"]'); await p.click("#bStart");
+    await p.evaluate(() => { bRun.start -= 61000; stopBreath(true); });
+    await p.click('#tension [data-tk=post][data-v="3"]'); await p.click("#tension [data-ttag=Work]");
+    const sess = await p.evaluate(() => JSON.parse(localStorage.getItem("ebb.v1")).breath.slice(-1)[0]);
+    check("reset saves tension 7 → 3 and the trigger", sess.pre === 7 && sess.post === 3 && sess.tag === "Work");
+
+    // 6. Every tab renders in Korean
+    await p.click("nav [data-tab=plan]"); await p.selectOption("#setLang", "ko");
+    for (const tab of ["today", "checkin", "breathe", "progress", "plan"]) await p.click(`nav [data-tab=${tab}]`);
+    check("Korean UI renders", (await p.textContent("nav [data-tab=today]")).includes("오늘"));
+
+    // 7. Layout: no horizontal scroll at 320 px
+    await p.setViewportSize({ width: 320, height: 700 });
+    check("no horizontal scroll at 320 px", !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+
+    // 8. Offline: the app reloads with the network off
+    await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 5000 }).catch(() => {});
+    await ctx.setOffline(true); await p.reload();
+    check("app loads offline", (await p.title()).startsWith("Ebb"));
+    await ctx.setOffline(false);
+
+    check("no console errors", errs.length === 0, errs.slice(0, 3).join(" / "));
+    await ctx.close();
+
+    // 9. Morning briefing at 9:15 after a short night, then hidden for the day
+    const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const m = await mctx.newPage();
+    const now = new Date(); now.setHours(9, 15, 0, 0);
+    await m.clock.install({ time: now });
+    const today = ymd(now);
+    await m.addInitScript((today) => { if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: today, wake: "08:00", bed: "00:00", lang: "en" }, days: { [today]: { done: {}, checkin: { stress: 5, sleep: 6 } } }, weekly: {}, pss: {}, breath: [], stack: [] })); }, today);
+    await m.goto(URL);
+    const brief = await m.textContent("#briefCard");
+    check("morning briefing shows sleep vs need", brief.includes("Slept 6 h") && brief.includes("8 h"), brief.slice(0, 60));
+    check("short night reads as Go easy", brief.includes("Go easy"));
+    await m.click("[data-brief=hide]");
+    check("briefing hides for the day", (await m.textContent("#briefCard")).trim() === "");
+    await mctx.close();
+  } catch (e) {
+    check("test run completed", false, e.message.split("\n")[0]);
+  } finally {
+    await browser.close(); srv.close();
+  }
+  const failed = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - failed}/${results.length} checks passed`);
+  process.exit(failed ? 1 : 0);
+})();

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ebb — Calm Core Program</title>
+<meta name="claude:search" content="Ebb is a private, offline 12-week habit app for stress recovery and a healthier waistline. People tick timed daily habits, check in on stress and sleep, run guided breathing resets, log waist and weight, and track supplements. It looks like a calm sage-green wellness app with a score ring and five tabs, similar to habit trackers and wellness coaches.">
+<meta name="description" content="A private, offline 12-week stress-reset and waistline habit plan.">
+<meta name="theme-color" content="#3F6B52" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121915" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ebb">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Onboarding / profile wizard -->
+<div class="overlay" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="wrap" style="padding-top:calc(20px + env(safe-area-inset-top))">
+    <div class="spread"><span class="eyebrow" id="obStep"></span><span class="small muted">Ebb</span></div>
+    <div class="segbar" id="obBar" aria-hidden="true" style="grid-template-columns:repeat(7,1fr)"></div>
+    <h1 id="obTitle" style="margin:16px 0 6px"></h1>
+    <p class="muted" id="obLead" style="margin-top:0"></p>
+    <div id="obBody"></div>
+    <div class="grid2" style="margin-top:22px">
+      <button class="btn line" id="obBack"></button>
+      <button class="btn" id="obNext"></button>
+    </div>
+  </div>
+</div>
+
+<!-- PSS-10 overlay -->
+<div class="overlay" id="pss" role="dialog" aria-modal="true" aria-labelledby="pssTitle">
+  <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+    <div class="spread"><h2 id="pssTitle" data-i18n="pss_title"></h2><button class="btn line" id="pssClose" data-i18n="close"></button></div>
+    <p class="small muted" data-i18n-html="pss_lead_html"></p>
+    <div id="pssList"></div>
+    <button class="btn block" id="pssSave" style="margin-top:16px" data-i18n="pss_save"></button>
+  </div>
+</div>
+
+<!-- Supplement picker / editor -->
+<div class="overlay" id="stackPick" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+    <div class="spread"><h2 id="spTitle"></h2><button class="btn line" id="spClose" data-i18n="stack_cancel"></button></div>
+    <div id="spBody"></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- TODAY -->
+<section class="view on" id="v-today" aria-labelledby="tToday">
+  <header class="top">
+    <div class="eyebrow" id="phaseEyebrow"></div>
+    <div class="spread"><h1 id="tToday" data-i18n="tab_today"></h1><span class="chip" id="weekChip"></span></div>
+    <div class="muted small" id="dateLine"></div>
+    <div class="segbar" id="segbar" aria-hidden="true"></div>
+  </header>
+
+  <div class="card">
+    <div class="hero">
+      <div class="ring" role="img" id="ringWrap">
+        <svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="66" fill="none" stroke="var(--primary-soft)" stroke-width="14"/><circle id="ringFill" cx="80" cy="80" r="66" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"/></svg>
+        <div class="val"><div class="num" id="score">0</div><div class="small muted" data-i18n="calm_score"></div></div>
+      </div>
+      <div class="minis" id="minis"></div>
+    </div>
+    <p class="small muted" id="scoreLine" style="margin:12px 0 0"></p>
+  </div>
+
+  <div id="briefCard"></div>
+  <button class="btn block" id="sosBtn" style="margin:12px 0;display:flex;align-items:center;justify-content:center;gap:4px"><span data-i18n="sos_btn"></span><span class="small" style="opacity:.8;font-weight:500">· <span data-i18n="sos_sub"></span></span></button>
+
+  <div class="card soft" id="nextCard">
+    <div class="eyebrow" data-i18n="next_up"></div>
+    <div class="spread" style="margin-top:4px"><div><b id="nextLabel"></b><div class="small muted" id="nextSub"></div></div><button class="btn" id="nextBtn"></button></div>
+  </div>
+
+  <div class="card info" id="measureCard" style="display:none">
+    <div class="spread"><div><b data-i18n="measure_title"></b><div class="small" data-i18n="measure_body"></div></div><button class="btn ghost" data-go="checkin" data-mode="weekly" data-i18n="log"></button></div>
+  </div>
+  <div class="card warn" id="checkpointCard" style="display:none"></div>
+
+  <div class="card" id="checkinCard">
+    <div class="spread"><div><b data-i18n="checkin_q"></b><div class="small muted" id="checkinSummary"></div></div><button class="btn ghost" data-go="checkin" data-mode="daily" data-i18n="check_in"></button></div>
+  </div>
+
+  <div id="syncQuick"></div>
+  <div id="slots"></div>
+  <p class="small muted" style="margin-top:16px" data-i18n="skip_note"></p>
+</section>
+
+<!-- CHECK-IN -->
+<section class="view" id="v-checkin" aria-labelledby="tCheck">
+  <header class="top"><div class="eyebrow" data-i18n="ci_eyebrow"></div><h1 id="tCheck" data-i18n="ci_title"></h1></header>
+  <div class="seg" role="group" style="margin-top:12px">
+    <button id="segDaily" aria-pressed="true" data-i18n="daily"></button><button id="segWeekly" aria-pressed="false" data-i18n="weekly"></button>
+  </div>
+  <div id="dailyForm" class="card">
+    <label class="f" for="ciStress"><span data-i18n="stress"></span> <span class="muted" id="ciStressVal">5</span></label>
+    <input type="range" id="ciStress" min="1" max="10" value="5" aria-describedby="stressEnds">
+    <div class="spread small muted" id="stressEnds"><span data-i18n="at_ease"></span><span data-i18n="overwhelmed"></span></div>
+    <div style="font-weight:500;margin:14px 0 6px" id="lEnergy" data-i18n="energy"></div><div class="picks" id="ciEnergy" role="group" aria-labelledby="lEnergy"></div>
+    <div style="font-weight:500;margin:14px 0 6px" id="lMood" data-i18n="mood"></div><div class="picks" id="ciMood" role="group" aria-labelledby="lMood"></div>
+    <div class="grid2">
+      <div><label class="f" for="ciSleep" data-i18n="sleep_h"></label><input type="number" id="ciSleep" step="0.25" min="0" max="14" inputmode="decimal"></div>
+      <div><label class="f" for="ciSteps" data-i18n="steps"></label><input type="number" id="ciSteps" step="100" min="0" inputmode="numeric"></div>
+    </div>
+    <div style="font-weight:500;margin:14px 0 6px" id="lTags" data-i18n="tags_q"></div>
+    <div id="ciTags" role="group" aria-labelledby="lTags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <label class="f" for="ciNote" data-i18n="note"></label><textarea id="ciNote" rows="2" data-i18n-ph="optional"></textarea>
+    <button class="btn block" id="ciSave" style="margin-top:16px" data-i18n="save_checkin"></button>
+  </div>
+  <div id="weeklyForm" class="card" style="display:none">
+    <div id="syncBox"></div>
+    <p class="small muted" style="margin-top:0" data-i18n="measure_how"></p>
+    <div class="grid2">
+      <div><label class="f" for="wWaist" id="lWaist"></label><input type="number" id="wWaist" step="0.1" inputmode="decimal"></div>
+      <div><label class="f" for="wWeight" id="lWeight"></label><input type="number" id="wWeight" step="0.1" inputmode="decimal"></div>
+      <div id="hrvBox"><label class="f" for="wHrv" data-i18n="f_hrv"></label><input type="number" id="wHrv" inputmode="decimal" data-i18n-ph="optional"></div>
+      <div><label class="f" for="wRhr" data-i18n="f_rhr"></label><input type="number" id="wRhr" inputmode="numeric" data-i18n-ph="optional"></div>
+    </div>
+    <p class="small muted" id="wearHint"></p>
+    <button class="btn block" id="wSave" style="margin-top:6px" data-i18n="save_measure"></button>
+    <button class="btn ghost block" id="pssOpen" style="margin-top:10px" data-i18n="pss_btn"></button>
+    <div id="wHistory" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- BREATHE -->
+<section class="view" id="v-breathe" aria-labelledby="tBreathe">
+  <header class="top"><div class="eyebrow" data-i18n="br_eyebrow"></div><h1 id="tBreathe" data-i18n="br_title"></h1>
+  <p class="small muted" style="margin:4px 0 0" data-i18n="br_lead"></p></header>
+  <div class="presets" id="presets" style="margin-top:14px"></div>
+  <div class="card">
+    <div id="tension"></div>
+    <div class="pacer"><div class="orb" id="orb"></div><div class="cue" aria-live="polite"><b id="cue"></b><span class="small muted" id="cueTime"></span></div></div>
+    <div class="seg" role="group" id="durSeg"></div>
+    <button class="btn block" id="bStart" style="margin-top:12px"></button>
+  </div>
+  <p class="small muted" id="bStats"></p>
+</section>
+
+<!-- PROGRESS -->
+<section class="view" id="v-progress" aria-labelledby="tProg">
+  <header class="top"><div class="eyebrow" data-i18n="pr_eyebrow"></div><h1 id="tProg" data-i18n="pr_title"></h1></header>
+  <div class="grid2" id="sparkGrid" style="margin-top:12px"></div>
+  <div class="card"><div class="spread"><h3 id="chWaistTitle"></h3><span class="chip sand" id="whtr"></span></div><svg class="chart" id="chWaist"></svg></div>
+  <div class="card"><h3 data-i18n="ch_stress"></h3><svg class="chart" id="chStress"></svg></div>
+  <div class="card"><h3 data-i18n="ch_sleep"></h3><svg class="chart" id="chSleep"></svg></div>
+  <div class="card"><h3 data-i18n="habits_title"></h3><div class="small muted" data-i18n="habits_lead"></div><div class="heat" id="heat"></div></div>
+  <div id="insights"></div>
+  <div class="card"><h3 data-i18n="pss_hist_title"></h3><div id="pssHist" class="small"></div></div>
+</section>
+
+<!-- PLAN -->
+<section class="view" id="v-plan" aria-labelledby="tPlan">
+  <header class="top"><div class="eyebrow" data-i18n="plan_eyebrow"></div><h1 id="tPlan" data-i18n="plan_title"></h1></header>
+  <div id="phaseCard" class="card soft"></div>
+  <div id="stackCard" class="card"></div>
+  <div class="card"><h3 data-i18n="week_by_week"></h3><div id="weeks"></div></div>
+  <div class="card" id="planDocs"></div>
+  <div class="card">
+    <h3 data-i18n="settings"></h3>
+    <button class="btn ghost block" id="editProfile" style="margin-top:12px" data-i18n="edit_profile"></button>
+    <div class="grid2">
+      <div><label class="f" for="setLang" data-i18n="language"></label><select id="setLang"></select></div>
+      <div><label class="f" for="setTheme" data-i18n="theme"></label>
+        <select id="setTheme"><option value="" data-i18n="theme_sys"></option><option value="light" data-i18n="theme_light"></option><option value="dark" data-i18n="theme_dark"></option></select></div>
+    </div>
+    <label class="f" for="setStart" data-i18n="f_start"></label><input type="date" id="setStart">
+    <label class="flag" style="margin-top:12px"><input type="checkbox" id="setTier2"> <span data-i18n="tier2_cleared"></span></label>
+    <div id="setFlags"></div>
+    <div class="grid2" style="margin-top:14px"><button class="btn line" id="exp" data-i18n="export"></button><button class="btn line" id="impBtn" data-i18n="import"></button></div>
+    <input type="file" id="imp" accept=".json,application/json" hidden>
+    <button class="btn danger block" id="reset" style="margin-top:10px" data-i18n="erase"></button>
+  </div>
+</section>
+</div>
+
+<nav class="tabs" aria-label="Main"><div class="inner" role="tablist">
+  <button role="tab" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span data-i18n="tab_today"></span></button>
+  <button role="tab" data-tab="checkin" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg><span data-i18n="tab_checkin"></span></button>
+  <button role="tab" data-tab="breathe" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/></svg><span data-i18n="tab_breathe"></span></button>
+  <button role="tab" data-tab="progress" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><span data-i18n="tab_progress"></span></button>
+  <button role="tab" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c-4 4-6 8-6 11a6 6 0 0012 0c0-3-2-7-6-11z"/></svg><span data-i18n="tab_plan"></span></button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="i18n/en.js"></script>
+<script src="i18n/ko.js"></script>
+<script src="i18n/catalog.en.js"></script>
+<script src="i18n/catalog.ko.js"></script>
+<script src="i18n/sync.en.js"></script>
+<script src="i18n/sync.ko.js"></script>
+<script src="data/catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
