@@ -1,10 +1,13 @@
 <meta charset="utf-8">
 <title>Drip Coffee Timer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='88'>☕</text></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3.5h18l-5.8 8.7v2.3H8.8v-2.3z' fill='%23B85A2B'/><path d='M12 16.8c1.5 2 2.2 3.1 2.2 4a2.2 2.2 0 1 1-4.4 0c0-.9.7-2 2.2-4z' fill='%23B85A2B'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#A64B24">
+<meta name="theme-color" content="#B85A2B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,63 +17,75 @@
     /* Per-character fallback: Latin renders in the New York serif, while
        Hangul (absent from those faces) resolves to Apple SD Gothic Neo —
        the same Korean face used for body text and the spec-table labels. */
-    --display: ui-serif, "New York", Georgia, "Times New Roman",
+    --display: "Fraunces", ui-serif, "New York", Georgia, "Times New Roman",
       "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
-    --bg: #EBDFC9;
-    --surface: #F7EFDE;
-    --ink: #241A12;
-    --muted: #6B5B47;
-    --line: rgba(36, 26, 18, 0.16);
-    --track: rgba(36, 26, 18, 0.10);
-    --hot: #A64B24;
-    --iced: #3E7A8C;
+    --bg: #F0E4C9;
+    --surface: #FAF3E0;
+    --ink: #4A403A;
+    --muted: #8A7560;
+    --line: rgba(74, 64, 58, 0.17);
+    --track: rgba(74, 64, 58, 0.10);
+    --hot: #B85A2B;
+    --iced: #557A95;
+    --shade: rgba(74, 64, 58, 0.30);
+    --gold: #C2871E;
     --accent: var(--hot);
-    --accent-ink: #FFF6E9;
-    --done: #4C7F49;
+    --accent-ink: #FFF8EA;
+    --done: #5E7E52;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #332619;
-      --surface: #423220;
-      --ink: #F2E9DB;
-      --muted: #C4B199;
-      --line: rgba(242, 233, 219, 0.17);
-      --track: rgba(242, 233, 219, 0.11);
-      --hot: #E08A4F;
-      --iced: #84B9CC;
-      --accent-ink: #2A1D10;
-      --done: #8FC79B;
+      --bg: #2E2721;
+      --surface: #3B332A;
+      --ink: #F0E6D2;
+      --muted: #C0AD92;
+      --line: rgba(240, 230, 210, 0.17);
+      --track: rgba(240, 230, 210, 0.11);
+      --hot: #E89B4B;
+      --iced: #8FB4C9;
+      --shade: rgba(0, 0, 0, 0.55);
+      --gold: #EBB457;
+      --accent-ink: #2A1F10;
+      --done: #9BBF8E;
     }
   }
+  :root { color-scheme: light dark; }
   :root[data-theme="light"] {
-    --bg: #EBDFC9;
-    --surface: #F7EFDE;
-    --ink: #241A12;
-    --muted: #6B5B47;
-    --line: rgba(36, 26, 18, 0.16);
-    --track: rgba(36, 26, 18, 0.10);
-    --hot: #A64B24;
-    --iced: #3E7A8C;
-    --accent-ink: #FFF6E9;
-    --done: #4C7F49;
+    color-scheme: light;
+    --shade: rgba(74, 64, 58, 0.30);
+    --gold: #C2871E;
+    --bg: #F0E4C9;
+    --surface: #FAF3E0;
+    --ink: #4A403A;
+    --muted: #8A7560;
+    --line: rgba(74, 64, 58, 0.17);
+    --track: rgba(74, 64, 58, 0.10);
+    --hot: #B85A2B;
+    --iced: #557A95;
+    --accent-ink: #FFF8EA;
+    --done: #5E7E52;
   }
   :root[data-theme="dark"] {
-    --bg: #332619;
-    --surface: #423220;
-    --ink: #F2E9DB;
-    --muted: #C4B199;
-    --line: rgba(242, 233, 219, 0.17);
-    --track: rgba(242, 233, 219, 0.11);
-    --hot: #E08A4F;
-    --iced: #84B9CC;
-    --accent-ink: #2A1D10;
-    --done: #8FC79B;
+    color-scheme: dark;
+    --shade: rgba(0, 0, 0, 0.55);
+    --gold: #EBB457;
+    --bg: #2E2721;
+    --surface: #3B332A;
+    --ink: #F0E6D2;
+    --muted: #C0AD92;
+    --line: rgba(240, 230, 210, 0.17);
+    --track: rgba(240, 230, 210, 0.11);
+    --hot: #E89B4B;
+    --iced: #8FB4C9;
+    --accent-ink: #2A1F10;
+    --done: #9BBF8E;
   }
   :root.iced { --accent: var(--iced); }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
+  html, body { margin: 0; overscroll-behavior-y: none; }
   body {
+    -webkit-touch-callout: none;
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", system-ui, sans-serif;
@@ -159,7 +174,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
     background: var(--surface);
     color: var(--ink);
     font: 600 17px/1.4 var(--display);
@@ -169,7 +184,14 @@
     white-space: nowrap;
   }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .chip.scan { border-style: dashed; }
+  .chip.scan { border-style: dashed; border-color: var(--line); }
+  /* Press feedback: every tappable control compresses slightly, smoothly */
+  .chip, .seg button, .mini-seg button, .cfg-seg button, .tabbar button,
+  .btn, .dialin-row button, .histrow, .bc-method, .stars .star {
+    transition: transform 0.08s ease;
+  }
+  .chip:active, .seg button:active, .mini-seg button:active,
+  .cfg-seg button:active, .tabbar button:active { transform: scale(0.96); }
   .chiprow.methods { margin-top: -6px; }
   .chiprow.methods .chip { font-size: 16px; padding: 0 14px; }
   /* Beans & Methods live on their own tabs now — show every option in a
@@ -477,13 +499,29 @@
 
   .ringwrap { position: relative; margin: 2px auto 0; width: min(72vw, 280px); }
   .ringwrap svg { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
+  .ic { width: 1em; height: 1em; vertical-align: -0.12em; display: inline-block; }
+  .ic-star { fill: var(--gold); }
+  .ic-cam { vertical-align: -0.16em; }
+  .brandmark { width: 19px; height: 19px; color: var(--accent); vertical-align: -2px; margin-right: 7px; }
+
   .ring-track { stroke: var(--track); }
+  /* Faint arc marking the span of the current phase on the dial */
+  .ring-phase { stroke: var(--accent); opacity: 0.22; }
   .ring-fill {
     stroke: var(--accent);
     transition: stroke 0.3s;
     stroke-linecap: round;
   }
   .ring-tick { stroke: var(--bg); }
+  /* Last seconds of a phase: the dial asks for attention */
+  .ringwrap.ending .subclock { color: var(--accent); font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ringwrap.ending .ring-fill { animation: ringPulse 1s ease-in-out infinite; }
+    @keyframes ringPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+  }
   .center {
     position: absolute;
     inset: 0;
@@ -503,12 +541,14 @@
     color: var(--accent);
   }
   .clock {
-    font-family: var(--display);
-    font-size: 56px;
-    font-weight: 700;
+    /* Digits stay on the system sans: Fraunces figures are proportional
+       and would make the countdown jiggle every second. */
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    font-size: 54px;
+    font-weight: 800;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   .subclock {
     font-size: 13px;
@@ -562,8 +602,8 @@
     margin-top: auto;
     position: sticky;
     bottom: 0;
-    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 78%, transparent);
+    padding: 16px 0 max(10px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 62%, transparent);
   }
   .btn {
     appearance: none;
@@ -575,7 +615,7 @@
     cursor: pointer;
   }
   .btn:active { transform: scale(0.98); }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 16px -7px var(--shade); }
   .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; }
 
   .onboard {
@@ -645,6 +685,8 @@
     max-width: 60%;
   }
   .app.brewing .grinder-row { display: none; }
+  #latteRow[hidden] { display: none; }
+  .app.brewing #latteRow { display: none; }
   .adjreset {
     appearance: none;
     border: 0;
@@ -701,6 +743,7 @@
     grid-template-columns: repeat(5, 1fr);
     background: var(--surface);
     border-top: 1px solid var(--line);
+    box-shadow: 0 -5px 18px -10px var(--shade);
     padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
     z-index: 50;
   }
@@ -719,7 +762,8 @@
     border-radius: 12px;
     cursor: pointer;
   }
-  .tabbar button .ico { font-size: 21px; line-height: 1; }
+  .tabbar button .ico { line-height: 0; }
+  .tabbar button .ico svg { width: 22px; height: 22px; display: block; }
   .tabbar button .lbl { font-size: 13px; font-weight: 700; }
   .tabbar button.on {
     color: var(--accent);
@@ -829,14 +873,29 @@
   .app .controls { bottom: calc(59px + env(safe-area-inset-bottom)); }
   .app.brewing .controls { bottom: 0; }
 
+  /* After dial-in applies, the recipe numbers announce they changed */
+  .recipe.flash .stat b { animation: statFlash 0.9s ease; }
+  @keyframes statFlash {
+    0%, 35% { color: var(--accent); }
+  }
+
+  /* Tab switches cross-fade via the View Transitions API; the tab bar
+     snapshots separately so it stays put while the content fades. */
+  .tabbar { view-transition-name: tabbar; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.16s; }
+
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * {
+      transition: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 </style>
 
 <div class="app">
   <header>
-    <h1 id="title">Brew Timer<small id="subtitle">Pour-over drip</small></h1>
+    <h1 id="title"><svg class="brandmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4h17l-5.5 8.2v2H9v-2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 17.4c1.3 1.75 1.95 2.75 1.95 3.55a1.95 1.95 0 1 1-3.9 0c0-.8.65-1.8 1.95-3.55z" fill="currentColor"/></svg>Brew Timer<small id="subtitle">Pour-over drip</small></h1>
     <button class="langbtn" id="btnLang">한국어</button>
     <div class="seg" role="tablist" aria-label="Brew mode">
       <button id="btnHot" class="on" role="tab" aria-selected="true">HOT</button>
@@ -913,11 +972,19 @@
     <span id="lblGrinder">Grinder</span>
     <select id="grinderSel"></select>
   </div>
+  <div class="cfg-row sec-brew" id="latteRow" hidden>
+    <span id="lblStyle">Style</span>
+    <div class="cfg-seg" id="cfgLatte">
+      <button data-v="straight">Straight</button>
+      <button data-v="latte">Latte</button>
+    </div>
+  </div>
   <div class="recipe sec-brew" id="recipe"></div>
 
   <div class="ringwrap sec-brew">
     <svg viewBox="0 0 280 280" aria-hidden="true">
       <circle class="ring-track" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
+      <circle class="ring-phase" id="ringPhase" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
       <circle class="ring-fill" id="ringFill" cx="140" cy="140" r="124" fill="none" stroke-width="14"></circle>
       <g id="ticks"></g>
     </svg>
@@ -944,11 +1011,11 @@
   <div class="sec-guide" id="guide" style="display:flex;flex-direction:column;gap:12px"></div>
 
   <nav class="tabbar" id="tabbar">
-    <button data-tab="guide"><span class="ico">📖</span><span class="lbl" data-l="tabGuide"></span></button>
-    <button data-tab="beans"><span class="ico">🫘</span><span class="lbl" data-l="tabBeans"></span></button>
-    <button data-tab="methods"><span class="ico">🫖</span><span class="lbl" data-l="tabMethods"></span></button>
-    <button data-tab="brew" class="on"><span class="ico">☕</span><span class="lbl" data-l="tabBrew"></span></button>
-    <button data-tab="history"><span class="ico">🕘</span><span class="lbl" data-l="tabHistory"></span></button>
+    <button data-tab="guide"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.4C10.7 4 8.8 3.3 6.6 3.3c-1 0-1.9.13-2.6.37V18.3c.7-.24 1.6-.37 2.6-.37 2.2 0 4.1.74 5.4 2.07 1.3-1.33 3.2-2.07 5.4-2.07 1 0 1.9.13 2.6.37V3.67c-.7-.24-1.6-.37-2.6-.37-2.2 0-4.1.74-5.4 2.1zM12 5.4V20"/></svg></span><span class="lbl" data-l="tabGuide"></span></button>
+    <button data-tab="beans"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-30 12 12)"><ellipse cx="12" cy="12" rx="5.6" ry="8.1"/><path d="M12 4.2c-2.1 2.3-2.1 13.3 0 15.6"/></g></svg></span><span class="lbl" data-l="tabBeans"></span></button>
+    <button data-tab="methods"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 4.6h16.4M5.5 4.6l4 6.9h5l4-6.9M12 14.8v1.4M8 20.4h8"/></svg></span><span class="lbl" data-l="tabMethods"></span></button>
+    <button data-tab="brew" class="on"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.4h11.2v5a4.6 4.6 0 0 1-4.6 4.6H9.1a4.6 4.6 0 0 1-4.6-4.6zM15.7 11.6h1.6a2.7 2.7 0 0 1 0 5.4h-1.6M8.1 3.6c-.9 1.2-.9 2.4 0 3.6M12 3.6c-.9 1.2-.9 2.4 0 3.6"/></svg></span><span class="lbl" data-l="tabBrew"></span></button>
+    <button data-tab="history"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.4V12l3.2 2"/></svg></span><span class="lbl" data-l="tabHistory"></span></button>
   </nav>
 </div>
 
@@ -967,6 +1034,10 @@
     lblBean: ["Cups", "잔수"],
     lblRoast: ["Roast", "로스팅"],
     lblProcess: ["Process", "가공"],
+    lblStyle: ["Style", "스타일"],
+    styleStraight: ["Straight", "블랙"],
+    styleLatte: ["Latte", "라떼"],
+    rMilk: ["Milk", "우유"],
     bestMethod: ["Best method", "추출 레시피"],
     start: ["Start", "시작"],
     pause: ["Pause", "일시정지"],
@@ -1027,7 +1098,7 @@
     tabGuide: ["Guide", "가이드"],
     restNow: ["poured ✓ — now rest", "붓기 완료 ✓ — 휴지"],
     histEmpty: ["No saved brews yet — finish a brew or scan a label and they'll appear here.", "저장된 추출이 아직 없어요 — 추출을 완료하거나 라벨을 스캔하면 여기에 나타납니다."],
-    scanChip: ["📷 Scan label", "📷 라벨 스캔"],
+    scanChip: ["Scan label", "라벨 스캔"],
     scanLoading: ["Loading scanner (first time only, ~4MB)…", "스캐너 로딩 중 (최초 1회, 약 4MB)…"],
     scanReading: ["Reading the label…", "라벨을 읽는 중…"],
     scanFailLoad: ["Scanner couldn't load — check your internet connection and try again.", "스캐너를 불러오지 못했어요 — 인터넷 연결을 확인하고 다시 시도하세요."],
@@ -1210,6 +1281,21 @@
             "게샤의 티 같은 향은 교반에 약합니다: 다른 라이트보다 약간 낮은 온도, 스월 없이, 낮고 느린 푸어로 클린하고 플로럴하게."],
     },
     {
+      id: "yemen", process: "anaerobic", chip: ["Yemen", "예멘"], name: ["Yemen Haraaz", "예멘 하라즈"], roast: "light",
+      proc: ["Anaerobic (sealed water tanks) · light roast", "혐기성(밀폐 수조 발효) · 라이트 로스팅"],
+      notes: ["Rum, white rose, gooseberry, bubble gum", "럼, 화이트 로즈, 구스베리, 버블껌"],
+      specs: { elev: "2,100–2,200m", vari: ["Jaadi (heirloom)", "자디 (토착종)"], harv: ["Oct–Feb", "10–2월"] },
+      temp: 92, clicks: 20,
+      hot: { bloom: 50, p1: 85, total: 130 },
+      iced: { bloom: 50, p1: 78, total: 95 },
+      hintBloom: ["Long bloom — let the ferment gases out of these dense beans", "긴 뜸 — 단단한 원두에서 발효 가스를 충분히 내보내기"],
+      hintP1: ["Gentle center pours — the wild notes extract fast", "부드러운 센터 푸어 — 와일드한 향미는 빨리 추출됩니다"],
+      hintP2: ["Finish easy; the funk turns sharp if pushed", "여유 있게 마무리 — 밀어붙이면 펑크가 날카로워집니다"],
+      agitation: ["Gentle — center pours, no swirl", "부드럽게 — 센터 푸어, 스월 없음"],
+      why: ["Yemeni heirlooms grow above 2,000m, so the beans are dense like a gesha — but modern tank-fermented lots carry anaerobic funk that extracts fast and turns harsh when hot. 92°C splits the difference: hot enough to open the dense bean, cool enough to keep the rum-and-rose wildness sweet. For a classic sun-dried Yemeni lot, switch the Process setting to Natural.",
+            "예멘 토착종은 2,000m 이상에서 자라 게샤만큼 밀도가 높지만, 요즘의 수조 발효 랏은 빨리 추출되고 뜨거우면 거칠어지는 혐기성 펑크를 품고 있습니다. 92°C가 그 균형점입니다: 단단한 원두를 열기엔 충분히 뜨겁고, 럼과 장미의 와일드함을 달게 지키기엔 충분히 낮은 온도. 전통 건조 방식의 예멘 랏이라면 프로세스 설정을 내추럴로 바꾸세요."],
+    },
+    {
       id: "coan", process: "anaerobic", chip: ["Anaerobic", "무산소"], name: ["Colombia Anaerobic", "콜롬비아 무산소"], roast: "light",
       proc: ["Anaerobic natural", "무산소 내추럴"], notes: ["Berry wine, tropical funk, syrupy", "베리 와인, 트로피컬 펑크, 시럽 같은 바디"],
       specs: { elev: "1,500–1,900m", vari: "Caturra · Castillo", harv: ["Oct–Dec", "10–12월"] },
@@ -1250,6 +1336,20 @@
       agitation: ["Light swirl after bloom", "뜸 후 가벼운 스월"],
       why: ["Blends are built for balance, not clarity — a richer 1:15 ratio, slightly cool water, and an early finish keep them in the milk-chocolate zone every time.",
             "블렌드는 클린함보다 밸런스가 목적입니다 — 진한 1:15 비율, 약간 낮은 온도, 이른 마무리로 항상 밀크초콜릿 존에 머뭅니다."],
+    },
+    {
+      id: "espresso", chip: ["Espresso Blend", "에스프레소 블렌드"], name: ["Italian Espresso Blend", "이탈리안 에스프레소 블렌드"], roast: "dark",
+      proc: ["Arabica + robusta · dark Italian roast", "아라비카+로부스타 · 다크 이탈리안 로스팅"], notes: ["Dark chocolate, caramelized sugar, heavy body", "다크초콜릿, 캐러멜라이즈드 슈가, 묵직한 바디"],
+      specs: { elev: ["Multiple origins", "여러 산지"], vari: ["Arabica + Robusta", "아라비카+로부스타"], harv: ["Year-round", "연중"] },
+      temp: 88, clicks: 22,
+      hot: { bloom: 30, p1: 62, total: 100 },
+      iced: { bloom: 30, p1: 60, total: 80 },
+      hintBloom: ["Very short bloom — dark Italian roasts open instantly", "아주 짧은 뜸 — 다크 이탈리안 로스팅은 즉시 열립니다"],
+      hintP1: ["Coarse grind, cool water — built for pressure, so go easy on it here", "굵은 분쇄, 낮은 온도 — 압력용 원두이니 드립에선 살살"],
+      hintP2: ["Stop early; robusta turns ashy past the finish", "일찍 종료 — 로부스타는 오래 끌면 재맛이 납니다"],
+      agitation: ["None — pour gently", "없음 — 부드럽게 붓기"],
+      why: ["A classic Italian espresso blend — dark-roasted arabica with a robusta kick — is built for pressure brewing, which is why the moka pot is its natural home. As a pour-over it wants the gentlest treatment: the coolest water, the coarsest grind, and an early finish.",
+            "클래식 이탈리안 에스프레소 블렌드 — 다크 로스팅 아라비카에 로부스타를 더한 — 는 압력 추출용으로 만들어져 모카포트가 홈그라운드입니다. 푸어오버로는 가장 부드럽게: 가장 낮은 온도, 가장 굵은 분쇄, 이른 마무리."],
     },
     {
       id: "sumatra", process: "wethulled", chip: ["Sumatra", "수마트라"], name: ["Sumatra Mandheling", "수마트라 만델링"], roast: "dark",
@@ -1466,6 +1566,13 @@
             "맷 윈튼, 2021 월드 브루어스컵 챔피언 (스위스)"],
       pick: ["Pick for sweetness with zero fuss — five equal pours, each after the bed drains, no swirling at all",
              "손댈 것 없는 단맛 — 같은 양의 푸어 5번, 매번 드레인 후, 스월 전혀 없음"],
+    },
+    {
+      id: "moka", chip: ["Moka Pot", "모카포트"],
+      who: ["The Italian stovetop classic — brewed the modern hot-water-start way",
+            "이탈리아 스토브탑 클래식 — 현대식 뜨거운 물 스타트 방식"],
+      pick: ["Pick for a strong, espresso-style cup with no machine — needs a moka pot, not a dripper (1 cup ≈ 3-cup pot, 2 cups ≈ 6-cup) — classic beans: Espresso Blend, Sumatra, Choc-Nut",
+             "머신 없이 진한 에스프레소 스타일 — 드리퍼가 아닌 모카포트 필요 (1잔 ≈ 3컵 포트, 2잔 ≈ 6컵) — 클래식 원두: 에스프레소 블렌드, 수마트라, 초코넛"],
     },
     {
       id: "rao", chip: ["Rao", "라오"],
@@ -1875,6 +1982,88 @@
     };
   }
 
+  function buildMoka(b, m) {
+    // Stovetop moka pot, the modern way (hot-water start): just-boiled water
+    // in the boiler so the grounds aren't cooked while it heats, medium-low
+    // flame with the lid open, kill the heat at the first gurgle. No pours —
+    // phases are watch-and-listen stages, and the clock is a guide: go by
+    // the stream and the sound, not the seconds.
+    const x2 = cups === 2;
+    // Fine grind, well coarser than espresso. Light roasts are dense and
+    // under-extract in a moka's quick 1-2 bar brew, so they get the finest
+    // setting; dark roasts extract fast and turn bitter if ground as fine.
+    const grindDelta = { light: 8, medium: 7, dark: 6 }[b.roast] || 7;
+    const clicks = Math.max(8, b.clicks - grindDelta);
+    const grindNote = [" (fine — moka, coarser than espresso)", " (가늘게 — 모카용, 에스프레소보다 굵게)"];
+    const agitation = ["Stir the pot once before pouring", "따르기 전에 포트 안을 한 번 저어주기"];
+    const why = ["The stovetop classic with the modern fixes: starting with just-boiled water in the boiler keeps the grounds from cooking while it heats, a medium-low flame with the lid open lets you watch the stream, and killing the heat at the first gurgle stops the harsh final phase — strong and syrupy, never burnt. The timings are a guide; trust the stream and the sound over the clock.",
+                 "스토브탑 클래식의 현대식 보완: 보일러에 갓 끓인 물을 넣으면 가열되는 동안 원두가 익지 않고, 뚜껑을 연 중약불에서 흐름을 지켜보다가, 처음 꼬르륵 소리에 불을 끄면 거친 마지막 추출을 피합니다 — 진하고 시럽 같되 탄맛 없이. 시간은 참고용일 뿐, 시계보다 흐름과 소리를 믿으세요."];
+    if (b.roast === "light") {
+      why[0] += " Light roasts under-extract in a moka's quick low-pressure brew, so this bean grinds a step finer and the stream runs to its first sputter before the heat goes off — sour means it ran too fast or too short, not too long.";
+      why[1] += " 라이트 로스트는 모카의 짧은 저압 추출에서 과소추출되기 쉬워, 이 원두는 한 단계 더 가늘게 갈고 처음 칙칙거릴 때까지 흐르게 둡니다 — 시큼하면 너무 길어서가 아니라 너무 빠르거나 짧았던 겁니다.";
+    }
+    const latte = mokaLatte;
+    // Real-pot timing: heating dominates even with a hot-water start (2:30+
+    // on a real stove) and the actual flow is short — the coffee is out in
+    // 30-45 seconds once it starts.
+    let cfg = m === "hot"
+      ? (x2 ? { dose: 26, water: 300, ice: 0, heat: 180, flow: 235, kill: 265, milk: 300 }
+            : { dose: 16, water: 160, ice: 0, heat: 150, flow: 190, kill: 220, milk: 180 })
+      : (x2 ? { dose: 26, water: 240, ice: 150, heat: 180, flow: 230, kill: 260, milk: 250 }
+            : { dose: 16, water: 130, ice: 90, heat: 150, flow: 185, kill: 215, milk: 150 });
+    // Light roasts want the extra contact time; dark roasts go ashy if the
+    // stream runs long, so their window tightens.
+    if (b.roast === "light") { cfg.flow += 20; cfg.kill += 20; }
+    if (b.roast === "dark") { cfg.flow -= 5; cfg.kill -= 5; }
+    // Latte milk: ~60°C is the sweet spot (55–65) — past ~70°C milk scalds
+    // and loses sweetness. Iced lattes take cold milk straight over the ice,
+    // and the glass is the budget: ice + milk + coffee must fit ~300ml, so
+    // the iced latte uses less ice and milk than the straight iced brew.
+    // Delicate light roasts get flat-white milk amounts so the florals stay
+    // audible, and a slightly cooler steam.
+    const light = b.roast === "light";
+    const milk = latte
+      ? (m === "iced" ? (light ? (x2 ? 150 : 80) : (x2 ? 180 : 100)) : (light ? (x2 ? 220 : 120) : cfg.milk))
+      : 0;
+    const ice = latte && m === "iced" ? (x2 ? 120 : 60) : cfg.ice;
+    const milkTemp = latte && m === "hot" ? (light ? 58 : 60) : null;
+    const total = latte ? cfg.kill + (x2 ? 45 : 40) : cfg.kill;
+    const heatHint = latte && m === "hot"
+      ? [`Medium-low heat, lid open — meanwhile warm ${milk}g milk to ${milkTemp}°C (hand-hot, never boiling)`, `중약불, 뚜껑 열고 — 그동안 우유 ${milk}g을 ${milkTemp}°C로 데우기 (손이 뜨끈한 정도, 절대 끓이지 않기)`]
+      : light
+        ? ["Medium-low heat, lid open — not too timid: a stream that never gets going runs sour", "중약불, 뚜껑 열고 — 너무 약하면 안 됩니다: 흐름이 살지 않으면 시큼해져요"]
+        : ["Medium-low heat, lid open — fill the boiler with just-boiled water first", "중약불, 뚜껑 열고 — 보일러에는 갓 끓인 물을 먼저"];
+    const killHint = light
+      ? ["Light roasts have headroom: let the stream just reach its first sputter, then heat off, cold towel, stir", "라이트는 여유가 있어요: 처음 칙칙거릴 때까지 흐르게 둔 뒤 불 끄고, 찬 수건, 젓기"]
+      : b.roast === "dark"
+        ? ["Heat off at the very first gurgle — dark roasts turn ashy fast; cold towel, stir", "첫 꼬르륵에 바로 불 끄기 — 다크는 금방 재맛이 납니다; 찬 수건, 젓기"]
+        : ["At the first gurgle: heat off, wrap the base in a cold towel, stir", "처음 꼬르륵 소리에 불 끄고, 바닥을 찬 수건으로 감싼 뒤 젓기"];
+    const phases = [
+      { name: ["On the Heat", "가열"], from: 0, to: cfg.heat, g0: 0, g1: 0, still: true, hint: heatHint },
+      { name: ["First Flow", "추출"], from: cfg.heat, to: cfg.flow, g0: 0, g1: 0, still: true,
+        hint: ["A slow honey-colored stream is perfect — lower the heat if it spurts", "꿀색의 느린 흐름이 정답 — 튀어오르면 불을 줄이기"] },
+      { name: ["Kill the Heat", "불 끄기"], from: cfg.flow, to: cfg.kill, g0: 0, g1: 0, still: true, hint: killHint },
+    ];
+    if (latte) {
+      phases.push({ name: ["Milk & Pour", "우유 & 푸어"], from: cfg.kill, to: total, g0: 0, g1: 0, still: true,
+        hint: m === "hot"
+          ? [`Froth the warm milk (shake in a jar or whisk), pour the coffee in, milk on top`, `데운 우유를 거품내고(병에 넣고 흔들기·거품기), 커피를 먼저 붓고 우유를 올리기`]
+          : [`Build the glass: ${ice}g ice, ${milk}g cold milk, then the coffee on top (≈300ml total)`, `잔에 얼음 ${ice}g → 차가운 우유 ${milk}g → 커피 순서로 (총 ≈300ml)`] });
+      if (m === "hot") {
+        why[0] += ` Latte: ${milk}g milk at ${milkTemp}°C — the 55–65°C window keeps milk sweet; past 70°C it scalds. No thermometer: hand-hot is right, steam without bubbles.`;
+        why[1] += ` 라떼: 우유 ${milk}g을 ${milkTemp}°C로 — 55–65°C에서 우유가 가장 답니다. 70°C를 넘으면 탄내가 나요. 온도계가 없다면 손이 뜨끈한 정도, 김은 나되 기포는 없는 상태가 정답.`;
+        if (light) {
+          why[0] += ` ${milk}g is flat-white territory on purpose — more milk buries a delicate light roast's florals.`;
+          why[1] += ` ${milk}g은 일부러 플랫화이트 수준입니다 — 우유가 더 많으면 섬세한 라이트의 플로럴이 묻혀요.`;
+        }
+      } else {
+        why[0] += ` Iced latte: the glass is the budget — ${ice}g ice + ${milk}g cold milk + the coffee lands around 300ml, strong enough that the melt doesn't drown it.`;
+        why[1] += ` 아이스 라떼: 잔이 기준입니다 — 얼음 ${ice}g + 차가운 우유 ${milk}g + 커피로 약 300ml. 얼음이 녹아도 묽어지지 않는 농도예요.`;
+      }
+    }
+    return { dose: cfg.dose, water: cfg.water, ice, temp: 96, clicks, grindNote, total, phases, agitation, why, milk, milkTemp };
+  }
+
   function buildWinton(b, m) {
     // Matt Winton's five-pour V60 (2021 World Brewers Cup champion):
     // five equal pours, each poured only after the bed fully drains, and no
@@ -1936,7 +2125,7 @@
     };
   }
 
-  const BUILDERS = { tuned: buildTuned, kasuya46: buildKasuya, hoffmann: buildHoffmann, jeomdrip: buildJeomdrip, momos: buildMomos, osmotic: buildOsmotic, kalita: buildKalita, chadwang: buildChadWang, winton: buildWinton, rao: buildRao };
+  const BUILDERS = { tuned: buildTuned, kasuya46: buildKasuya, hoffmann: buildHoffmann, jeomdrip: buildJeomdrip, momos: buildMomos, osmotic: buildOsmotic, kalita: buildKalita, chadwang: buildChadWang, winton: buildWinton, moka: buildMoka, rao: buildRao };
 
   // ---- Method recommendation from the bean's profile ----
   function recommendFor(b, roastOv, procOv) {
@@ -1949,6 +2138,10 @@
       ["ferment notes stay sweet with a cool, gentle profile", "발효 노트는 낮은 온도의 부드러운 프로파일에서 달게 유지됩니다"]);
     if (b.id === "house") return M("tuned", ["kasuya46", "hoffmann"],
       ["your baseline recipe, as-is", "기본 레시피 그대로"]);
+    if (b.id === "espresso") return M("moka", ["kalita", "jeomdrip"],
+      ["built for pressure — the moka pot is its home turf", "압력 추출용 블렌드 — 모카포트가 홈그라운드입니다"]);
+    if (b.id === "yemen") return M("tuned", ["kasuya46", "hoffmann"],
+      ["dense 2,000m+ beans with tank-ferment funk — the bean-tuned profile balances both", "2,000m+의 단단한 원두와 수조 발효 펑크 — 원두 맞춤 프로파일이 둘 다 잡아줍니다"]);
     if (roast === "dark") return M("kalita", ["jeomdrip", "tuned"],
       ["the flat bed rounds out dark roasts without bitterness", "평평한 베드가 다크 로스트를 쓴맛 없이 둥글립니다"]);
     if (b.id === "blend") return M("kalita", ["tuned", "kasuya46"],
@@ -2107,6 +2300,7 @@
   let customAttrs = { roast: "light", process: "washed" };
   let procOverride = null; // preset beans: the bag's actual process, when it differs from the preset's native one
   let grinderId = "comandante"; // how grind settings are displayed; recipes are stored in reference clicks
+  let mokaLatte = false; // moka pot style: straight shot or latte with milk
   let beanBrand = null; // roaster read off a scanned bag, so the same bag is recognisable later
   try {
     mode = localStorage.getItem("brew.mode") || "hot";
@@ -2120,6 +2314,7 @@
     if (po && PROC_TRAITS[po]) procOverride = po;
     const gr = localStorage.getItem("brew.grinder");
     if (gr && GRINDERS.some(g => g.id === gr)) grinderId = gr;
+    mokaLatte = localStorage.getItem("brew.latte") === "1";
     beanBrand = localStorage.getItem("brew.brand") || null;
     if (mode !== "hot" && mode !== "iced") mode = "hot";
     if (!BUILDERS[methodId]) methodId = "tuned";
@@ -2333,14 +2528,20 @@
     }
     const serverIce = r.ice ? (r.iceSplit ? r.ice / 2 : r.ice) : 0;
     const icePrep = serverIce
-      ? (lang === "ko" ? `얼음 ${serverIce}g 서버에 먼저` : `${serverIce}g ice in server first`)
+      ? (r.milk && !r.milkTemp
+        ? (lang === "ko" ? `얼음 ${serverIce}g 잔에` : `${serverIce}g ice in the glass`)
+        : (lang === "ko" ? `얼음 ${serverIce}g 서버에 먼저` : `${serverIce}g ice in server first`))
+      : "";
+    const milkPrep = r.milk
+      ? (lang === "ko" ? `우유 ${r.milk}g${r.milkTemp ? ` ${r.milkTemp}°C` : " 차갑게"}` : `${r.milk}g milk ${r.milkTemp ? `@${r.milkTemp}°C` : "cold"}`)
       : "";
     const prep = lang === "ko"
-      ? [`커피 ${r.dose}g`, `분쇄 ${grindTxt(clicks)}`, `물 ${temp}°C`, icePrep].filter(Boolean).join(" · ")
-      : [`${r.dose}g coffee`, grindTxt(clicks), `${temp}°C`, icePrep].filter(Boolean).join(" · ");
+      ? [`커피 ${r.dose}g`, `분쇄 ${grindTxt(clicks)}`, `물 ${temp}°C`, milkPrep, icePrep].filter(Boolean).join(" · ")
+      : [`${r.dose}g coffee`, grindTxt(clicks), `${temp}°C`, milkPrep, icePrep].filter(Boolean).join(" · ");
     return {
       total: r.total,
       dose: r.dose, water: r.water, ice: r.ice, iceSplit: r.iceSplit,
+      milk: r.milk || 0, milkTemp: r.milkTemp || null,
       temp, clicks, adj: adj || null, grindNote: tx(r.grindNote),
       agitation: tx(r.agitation), why: tx(r.why),
       stats: [
@@ -2360,10 +2561,27 @@
   }
 
   const R = 124, CIRC = 2 * Math.PI * R;
+  // Drawn inline icons replace platform emoji in UI chrome
+  const STAR = `<svg class="ic ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.6 5.26 5.8.84-4.2 4.1.99 5.78L12 16.55l-5.19 2.73.99-5.78-4.2-4.1 5.8-.84z"/></svg>`;
+  const BEAN = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g transform="rotate(-30 12 12)"><ellipse cx="12" cy="12" rx="5.6" ry="8.1"/><path d="M12 4.2c-2.1 2.3-2.1 13.3 0 15.6"/></g></svg>`;
+  const CAM = `<svg class="ic ic-cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.6h3.2l1.6-2.1h6.4l1.6 2.1H20v10.3H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
   const $ = (id) => document.getElementById(id);
   const ringFill = $("ringFill");
   ringFill.style.strokeDasharray = CIRC;
   ringFill.style.strokeDashoffset = CIRC;
+  const ringPhase = $("ringPhase");
+  const ringWrap = document.querySelector(".ringwrap");
+  function flashRecipe() {
+    const el = $("recipe");
+    el.classList.remove("flash");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("flash");
+  }
+  function setPhaseArc(from, to, total) {
+    const len = Math.max(0, (to - from) / total) * CIRC;
+    ringPhase.style.strokeDasharray = `${len} ${CIRC}`;
+    ringPhase.style.strokeDashoffset = -(from / total) * CIRC;
+  }
 
   function fmt(s) {
     s = Math.max(0, Math.round(s));
@@ -2383,7 +2601,13 @@
     o.start(when);
     o.stop(when + dur + 0.05);
   }
+  // Haptic tap alongside the chimes — Android browsers only; everywhere
+  // else navigator.vibrate is absent and this is a silent no-op.
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
   function chimePhase() {
+    buzz([60, 60, 60]);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     beep(880, 0.18, t, 0.25);
@@ -2394,6 +2618,7 @@
     beep(660, 0.09, audioCtx.currentTime, 0.15);
   }
   function chimeStart() {
+    buzz(40);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     beep(523.25, 0.15, t, 0.22);
@@ -2405,6 +2630,7 @@
     beep(880, 0.12, audioCtx.currentTime, 0.2);
   }
   function chimeDone() {
+    buzz([80, 70, 80, 70, 160]);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, 0.35, t + i * 0.14, 0.22));
@@ -2440,21 +2666,34 @@
       ? `${fmt(drainPhase ? drainPhase.to : rec.total)}까지 완료`
       : `Finished by ${fmt(drainPhase ? drainPhase.to : rec.total)}`;
 
-    const rows = [
-      [ui("rRatio"), ratioCell],
-      [ui("rGrind"), grindTxt(rec.clicks) + rec.grindNote],
-      [ui("rWater"), `${rec.temp}°C`],
-      [ui("rBloom"), bloomCell],
-      [ui("rPours"), poursCell],
-      [ui("rAgitation"), rec.agitation],
-      [ui("rDrawdown"), drawdownCell],
-    ];
-    if (mode === "iced" && rec.ice) {
+    // Stovetop methods have no pours: show their watch-phases by time instead
+    const stillBrew = !rec.phases.some(p => p.g1 > p.g0);
+    const rows = stillBrew
+      ? [
+          [ui("rRatio"), ratioCell],
+          [ui("rGrind"), grindTxt(rec.clicks) + rec.grindNote],
+          [ui("rWater"), `${rec.temp}°C`],
+          ...(rec.milk ? [[ui("rMilk"), rec.milkTemp
+            ? (ko ? `${rec.milk}g · ${rec.milkTemp}°C로 데우기 (55–65 — 끓이면 탄내)` : `${rec.milk}g · heat to ${rec.milkTemp}°C (55–65 — never boil)`)
+            : (ko ? `잔에 얼음 ${rec.ice}g → 우유 ${rec.milk}g → 커피 (총 ≈300ml)` : `glass: ${rec.ice}g ice → ${rec.milk}g cold milk → coffee (≈300ml)`)]] : []),
+          ...rec.phases.map(p => [p.name, `${fmt(p.from)}–${fmt(p.to)}`]),
+          [ui("rAgitation"), rec.agitation],
+        ]
+      : [
+          [ui("rRatio"), ratioCell],
+          [ui("rGrind"), grindTxt(rec.clicks) + rec.grindNote],
+          [ui("rWater"), `${rec.temp}°C`],
+          [ui("rBloom"), bloomCell],
+          [ui("rPours"), poursCell],
+          [ui("rAgitation"), rec.agitation],
+          [ui("rDrawdown"), drawdownCell],
+        ];
+    if (mode === "iced" && rec.ice && !(stillBrew && rec.milk)) {
       rows.push([ui("rIce"), rec.iceSplit
         ? (ko ? `추출 전 서버에 ${rec.ice / 2}g · 추출 후 ${rec.ice / 2}g 추가` : `${rec.ice / 2}g in server before · ${rec.ice / 2}g added after`)
         : (ko ? `추출 전 서버에 ${rec.ice}g` : `${rec.ice}g in server before brewing`)]);
     }
-    rows.push([ui("rFilter"), ui("filterRinse")]);
+    if (!stillBrew) rows.push([ui("rFilter"), ui("filterRinse")]);
 
     $("methodRows").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     $("methodWhy").textContent = rec.why;
@@ -2474,11 +2713,21 @@
     $("pageTitle").textContent = ui(key);
   }
   function switchTab(t) {
-    tab = t;
-    document.querySelector(".app").dataset.tab = t;
-    document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-    updatePageTitle();
-    window.scrollTo({ top: 0 });
+    const apply = () => {
+      tab = t;
+      document.querySelector(".app").dataset.tab = t;
+      document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+      updatePageTitle();
+      window.scrollTo({ top: 0 });
+    };
+    // Cross-fade between tabs where the View Transitions API exists;
+    // plain repaint everywhere else and under reduced motion.
+    if (t !== tab && document.startViewTransition &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   }
   document.querySelectorAll(".tabbar button").forEach(b =>
     b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -2487,7 +2736,7 @@
     const ko = lang === "ko";
     const g = (en, k) => ko ? k : en;
     $("guide").innerHTML = `
-      <div class="gflow">${g("🫘 Beans → 🫖 Method → ☕ Brew", "🫘 원두 → 🫖 추출법 → ☕ 추출")}</div>
+      <div class="gflow">${g("Beans → Method → Brew", "원두 → 추출법 → 추출")}</div>
       <div class="gcard">
         <h3>${g("What this app does", "이 앱이 하는 일")}</h3>
         <p>${g("A pour-over brew guide with a live timer. Pick your bean, get the best method for it, then follow timed pour targets with sound cues — for the best-tasting cup, every time.",
@@ -2505,16 +2754,16 @@
       <div class="gcard">
         <h3>${g("How to brew", "추출하는 방법")}</h3>
         <ol>
-          <li>${g("<b>🫘 Beans</b>: pick your bean — or tap <b>📷 Scan label</b> and photograph the bag. Choose HOT/ICED and 1–2 cups.",
-                  "<b>🫘 원두</b>: 원두를 고르거나 <b>📷 라벨 스캔</b>으로 봉투를 찍으세요. HOT/ICED와 1–2잔을 선택합니다.")}</li>
-          <li>${g("<b>🫖 Methods</b>: ⭐ marks the best method for your bean. Open <b>Best method</b> for the full recipe — ratio, water temp, grind.",
-                  "<b>🫖 추출법</b>: ⭐가 내 원두에 가장 잘 맞는 방식입니다. <b>추출 레시피</b>를 열면 비율·물 온도·분쇄도가 나옵니다.")}</li>
+          <li>${g("<b>Beans</b>: pick your bean — or tap <b>Scan label</b> and photograph the bag. Choose HOT/ICED and 1–2 cups.",
+                  "<b>원두</b>: 원두를 고르거나 <b>라벨 스캔</b>으로 봉투를 찍으세요. HOT/ICED와 1–2잔을 선택합니다.")}</li>
+          <li>${g(`<b>Methods</b>: ${STAR} marks the best method for your bean. Open <b>Best method</b> for the full recipe — ratio, water temp, grind.`,
+                  `<b>추출법</b>: ${STAR}가 내 원두에 가장 잘 맞는 방식입니다. <b>추출 레시피</b>를 열면 비율·물 온도·분쇄도가 나옵니다.`)}</li>
           <li>${g("<b>Prepare</b>: weigh & grind the dose, heat water to the shown temperature, rinse the filter, tare your scale.",
                   "<b>준비</b>: 원두를 계량·분쇄하고, 표시된 온도로 물을 데우고, 필터를 린스하고, 저울을 0점 맞춥니다.")}</li>
-          <li>${g("<b>☕ Brew</b>: press <b>Start</b> as your first pour begins. The big card always says what to do right now — pour to the target, or rest.",
-                  "<b>☕ 추출</b>: 첫 푸어와 동시에 <b>시작</b>을 누르세요. 큰 카드가 지금 할 일을 알려줍니다 — 타깃까지 붓기, 또는 휴지.")}</li>
-          <li>${g("<b>After</b>: tell it how the cup tasted (😖😋😣) and it computes your grind fix for next time. Every brew saves to <b>🕘 History</b> for one-tap reuse.",
-                  "<b>추출 후</b>: 맛이 어땠는지(😖😋😣) 알려주면 다음번 분쇄 조정값을 계산해 줍니다. 모든 추출은 <b>🕘 기록</b>에 저장되어 한 번의 탭으로 재사용됩니다.")}</li>
+          <li>${g("<b>Brew</b>: press <b>Start</b> as your first pour begins. The big card always says what to do right now — pour to the target, or rest.",
+                  "<b>추출</b>: 첫 푸어와 동시에 <b>시작</b>을 누르세요. 큰 카드가 지금 할 일을 알려줍니다 — 타깃까지 붓기, 또는 휴지.")}</li>
+          <li>${g("<b>After</b>: tell it how the cup tasted (😖😋😣) and it computes your grind fix for next time. Every brew saves to <b>History</b> for one-tap reuse.",
+                  "<b>추출 후</b>: 맛이 어땠는지(😖😋😣) 알려주면 다음번 분쇄 조정값을 계산해 줍니다. 모든 추출은 <b>기록</b>에 저장되어 한 번의 탭으로 재사용됩니다.")}</li>
         </ol>
       </div>
       <div class="gcard">
@@ -2562,18 +2811,18 @@
     const b = bean();
     document.documentElement.classList.toggle("iced", mode === "iced");
 
-    $("beans").innerHTML = `<button class="chip scan" data-scan="1">${ui("scanChip")}</button>` + allBeans()
+    $("beans").innerHTML = `<button class="chip scan" data-scan="1">${CAM} ${ui("scanChip")}</button>` + allBeans()
       .map(x => `<button class="chip${x.id === beanId ? " on" : ""}" data-bean="${x.id}" role="tab" aria-selected="${x.id === beanId}">${tx(x.chip)}</button>`).join("");
     const recc = recommendFor(b, null, procOverride);
     $("methods").innerHTML = METHODS
-      .map(x => `<button class="chip${x.id === methodId ? " on" : ""}" data-method="${x.id}" role="tab" aria-selected="${x.id === methodId}">${x.id === recc.best ? "⭐ " : ""}${tx(x.chip)}</button>`).join("");
+      .map(x => `<button class="chip${x.id === methodId ? " on" : ""}" data-method="${x.id}" role="tab" aria-selected="${x.id === methodId}">${x.id === recc.best ? STAR + " " : ""}${tx(x.chip)}</button>`).join("");
     $("beaninfo").hidden = true; // folded into the collapsible info row
     const mi = METHODS.find(x => x.id === methodId);
     const recLine = methodId === recc.best
-      ? (lang === "ko" ? `⭐ ${tx(b.name)}에 추천하는 조합입니다` : `⭐ Recommended pairing for ${tx(b.name)}`)
+      ? (lang === "ko" ? `${STAR} ${tx(b.name)}에 추천하는 조합입니다` : `${STAR} Recommended pairing for ${tx(b.name)}`)
       : (lang === "ko"
-        ? `⭐ ${tx(b.name)} 추천: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`
-        : `⭐ Best for ${tx(b.name)}: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`);
+        ? `${STAR} ${tx(b.name)} 추천: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`
+        : `${STAR} Best for ${tx(b.name)}: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`);
     $("methodinfo").innerHTML = `<span class="inforow" role="button" aria-expanded="${infoOpen}">${recLine} <span class="chevlite">${infoOpen ? "▴" : "▾"}</span></span>`
       + (infoOpen
         ? `<div class="infoext"><b>${tx(mi.chip)}</b> · ${tx(mi.who)}.<br>${tx(mi.pick)}.<br><b>${tx(b.name)}</b> · ${tx(b.proc)} — ${tx(b.notes)}</div>`
@@ -2581,8 +2830,8 @@
     $("methodinfo").onclick = () => { infoOpen = !infoOpen; buildStatics(); };
 
     $("setupSummary").innerHTML =
-      `<button class="chip" data-go="beans">☕ ${tx(b.chip)}</button>`
-      + `<button class="chip" data-go="methods">${methodId === recc.best ? "⭐ " : ""}${tx(mi.chip)}</button>`;
+      `<button class="chip" data-go="beans">${BEAN} ${tx(b.chip)}</button>`
+      + `<button class="chip" data-go="methods">${methodId === recc.best ? STAR + " " : ""}${tx(mi.chip)}</button>`;
     document.querySelectorAll("#setupSummary .chip").forEach(el =>
       el.addEventListener("click", () => switchTab(el.dataset.go)));
 
@@ -2644,11 +2893,19 @@
       </div>
       <p class="bc-why">${tx(b.why)}</p>
       <button class="bc-method" id="beanCardGo">${ko2
-        ? `⭐ ${methodName(recc.best)}(으)로 추출하기 →`
-        : `Brew with ⭐ ${methodName(recc.best)} →`}</button>`;
+        ? `${STAR} ${methodName(recc.best)}(으)로 추출하기 →`
+        : `Brew with ${STAR} ${methodName(recc.best)} →`}</button>`;
     $("beanCardGo").onclick = () => { if (methodId !== recc.best) { methodId = recc.best; persist(); } switchTab("methods"); buildStatics(); reset(); };
 
     $("lblGrinder").textContent = ui("lblGrinder");
+    $("latteRow").hidden = methodId !== "moka";
+    if (methodId === "moka") {
+      $("lblStyle").textContent = ui("lblStyle");
+      document.querySelectorAll("#cfgLatte button").forEach(el => {
+        el.textContent = el.dataset.v === "latte" ? ui("styleLatte") : ui("styleStraight");
+        el.classList.toggle("on", (el.dataset.v === "latte") === mokaLatte);
+      });
+    }
     $("grinderSel").innerHTML = GRINDERS
       .map(g => `<option value="${g.id}"${g.id === grinderId ? " selected" : ""}>${tx(g.name)}</option>`).join("");
 
@@ -2687,6 +2944,8 @@
     ringFill.style.strokeDashoffset = CIRC * (1 - sec / rec.total);
 
     if (finished) {
+      setPhaseArc(0, 0, 1);
+      ringWrap.classList.remove("ending");
       $("phaseLabel").textContent = ui("finished");
       $("subclock").innerHTML = "&nbsp;";
       $("targetBig").innerHTML = ko ? `총 <em>${rec.water}g</em>` : `<em>${rec.water}g</em> total`;
@@ -2721,6 +2980,11 @@
     const i = phaseAt(rec, sec);
     const p = rec.phases[i];
     const active = running || elapsed > 0;
+    setPhaseArc(p.from, p.to, rec.total);
+    // Nudge in the last seconds of a phase (not the final one — the
+    // finish chime owns that moment, and tiny phases stay calm).
+    ringWrap.classList.toggle("ending",
+      running && i < rec.phases.length - 1 && p.to - p.from >= 12 && p.to - sec <= 5);
     $("phaseLabel").textContent = active ? p.name : ui("ready");
     $("subclock").textContent = active
       ? (ko ? `다음까지 ${fmt(Math.ceil(p.to - sec))}` : `next in ${fmt(Math.ceil(p.to - sec))}`)
@@ -2729,6 +2993,9 @@
     if (active) {
       if (p.drain) {
         $("targetBig").innerHTML = ko ? `<em>드로우다운</em> · 손 떼기` : `<em>Drawdown</em> · hands off`;
+      } else if (p.still) {
+        // Stovetop phases: nothing to pour — watch the pot
+        $("targetBig").innerHTML = `<em>${p.name}</em>`;
       } else {
         // Pace tracks the actual pour window, not the whole phase —
         // after the window, show "rest" instead of a crawling pace.
@@ -2751,9 +3018,11 @@
       $("targetHint").textContent = p.hint;
       $("dialin").innerHTML = "";
     } else {
-      $("targetBig").innerHTML = ko
-        ? `<em>${rec.phases[0].g1}g</em>까지 붓기`
-        : `Pour to <em>${rec.phases[0].g1}g</em>`;
+      $("targetBig").innerHTML = rec.phases[0].still
+        ? `<em>${rec.phases[0].name}</em>`
+        : ko
+          ? `<em>${rec.phases[0].g1}g</em>까지 붓기`
+          : `Pour to <em>${rec.phases[0].g1}g</em>`;
       $("targetHint").textContent = rec.prep;
       const adjLine = rec.adj
         ? `<div class="dialin-note">🔧 ${ui("adjActive")}: <em>${grindTxt(rec.clicks)} · ${rec.temp}°C</em> (${adjDeltaText(rec.adj)}) · <button class="adjreset" data-adjreset>${ui("adjReset")}</button></div>`
@@ -2891,12 +3160,14 @@
       adjApply(ab.dataset.adjapply);
       adjAppliedThisBrew = true;
       buildStatics(); // stats and method rows now show the adjusted numbers
+      flashRecipe();
       render();
       return;
     }
     if (e.target.closest("button[data-adjreset]")) {
       adjClear();
       buildStatics();
+      flashRecipe();
       render();
       return;
     }
@@ -2925,6 +3196,7 @@
       localStorage.setItem("brew.custom", JSON.stringify(customAttrs));
       localStorage.setItem("brew.procOv", procOverride || "");
       localStorage.setItem("brew.grinder", grinderId);
+      localStorage.setItem("brew.latte", mokaLatte ? "1" : "0");
       localStorage.setItem("brew.brand", beanBrand || "");
     } catch (e) {}
   }
@@ -2980,6 +3252,9 @@
     buildStatics();
     render();
   });
+
+  document.querySelectorAll("#cfgLatte button").forEach(el =>
+    el.addEventListener("click", () => { mokaLatte = el.dataset.v === "latte"; refresh(true); }));
 
   $("grinderSel").addEventListener("change", (e) => {
     if (GRINDERS.some(g => g.id === e.target.value)) grinderId = e.target.value;
@@ -3079,7 +3354,7 @@
     const m = text.match(/([A-Za-z가-힣&'’.\-]{2,20}(?:[ ][A-Za-z가-힣&'’.\-]{2,20})?)[ ]*(coffee roasters|coffee roasting|coffee co\.?|coffee company|roasters|roastery|로스터스|로스터리|커피로스터스)/i);
     if (m) return (m[1] + " " + m[2]).replace(/\s+/g, " ").trim().slice(0, 32);
     // Otherwise the first line that isn't obviously origin/process/roast wording
-    const noise = /(washed|natural|anaerobic|honey|light|medium|dark|roast|blend|filter|espresso|ethiopia|kenya|colombia|brazil|guatemala|honduras|peru|mexico|rwanda|sumatra|costa|gesha|geisha|net wt|oz|kg|워시드|내추럴|무산소|허니|라이트|미디엄|다크|로스팅|블렌드|원두|에티오피아|케냐|콜롬비아|브라질)/i;
+    const noise = /(washed|natural|anaerobic|honey|light|medium|dark|roast|blend|filter|espresso|ethiopia|kenya|colombia|brazil|guatemala|honduras|peru|mexico|rwanda|sumatra|costa|gesha|geisha|yemen|haraaz|net wt|oz|kg|워시드|내추럴|무산소|허니|라이트|미디엄|다크|로스팅|블렌드|원두|에티오피아|케냐|콜롬비아|브라질)/i;
     const cand = lines.find(l => !noise.test(l) && /[A-Za-z가-힣]{2,}/.test(l) && !/^[\d\W]+$/.test(l));
     return cand || null;
   }
@@ -3093,7 +3368,8 @@
     const tags = [];
 
     let origin = null;
-    if (has("gesha", "geisha", "게샤", "게이샤", "panama", "파나마")) { origin = "gesha"; tags.push("Gesha"); }
+    if (has("yemen", "예멘", "haraaz", "haraz", "하라즈", "jaadi", "자디", "udaini", "mokha", "bani ateya")) { origin = "yemen"; tags.push("Yemen"); }
+    else if (has("gesha", "geisha", "게샤", "게이샤", "panama", "파나마")) { origin = "gesha"; tags.push("Gesha"); }
     else if (has("yirgacheffe", "예가체프", "이르가체페", "ethiopia", "에티오피아", "sidamo", "sidama", "시다모", "시다마", "guji", "구지")) { origin = "yirg"; tags.push("Ethiopia"); }
     else if (has("rwanda", "르완다", "burundi", "부룬디")) { origin = "rwanda"; tags.push("Rwanda"); }
     else if (has("kenya", "케냐", "nyeri", "니에리")) { origin = "kenya"; tags.push("Kenya"); }
@@ -3114,7 +3390,7 @@
     if (blend) tags.push(lang === "ko" ? "블렌드" : "Blend");
 
     const honey = has("honey", "허니");
-    const process = has("anaerobic", "무산소", "애너로빅", "혐기") ? "anaerobic"
+    const process = has("anaerobic", "무산소", "애너로빅", "혐기", "wassergeist") ? "anaerobic"
       : has("natural", "내추럴") ? "natural"
       : has("washed", "워시드", "수세식", "fully washed") ? "washed" : null;
     if (process) tags.push(tx(PROC_LABEL[process]));
@@ -3129,6 +3405,7 @@
     if (process === "anaerobic" && (!origin || origin === "colombia")) bean = "coan";
     else if (origin) bean = origin;
     else if (honey) bean = "costarica";
+    else if (has("espresso", "에스프레소", "miscela")) bean = "espresso";
     else if (blend) bean = "blend";
     else if (roast || process) {
       bean = "custom";
@@ -3221,8 +3498,8 @@
       const b = allBeans().find(x => x.id === hit.bean);
       const altNames = hit.alts.map(methodName).join(", ");
       scanNote(lang === "ko"
-        ? `✅ <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>⭐ 추천 추출법: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">대안: ${altNames}</span>`
-        : `✅ <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>⭐ Best method: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">Also good: ${altNames}</span>`);
+        ? `<span style="color:var(--done);font-weight:800">✓</span> <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>${STAR} 추천 추출법: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">대안: ${altNames}</span>`
+        : `<span style="color:var(--done);font-weight:800">✓</span> <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>${STAR} Best method: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">Also good: ${altNames}</span>`);
     } catch (e) {
       const msg = stage === "image" ? ui("scanFailImage")
         : stage === "load" || stage === "lang" ? ui("scanFailLoad")

@@ -21,9 +21,23 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) {
+    // Cache the display font so the skin survives offline
+    if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+      e.respondWith(
+        caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+          return res;
+        }))
+      );
+    }
+    return;
+  }
   // Ebb (cortisol/) has its own worker and cache; never cache it as the timer.
-  if (new URL(req.url).pathname.includes("/cortisol/")) return;
+  if (url.pathname.includes("/cortisol/")) return;
 
   if (req.mode === "navigate") {
     e.respondWith(
