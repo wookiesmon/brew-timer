@@ -174,6 +174,13 @@
   }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .chip.scan { border-style: dashed; }
+  /* Press feedback: every tappable control compresses slightly, smoothly */
+  .chip, .seg button, .mini-seg button, .cfg-seg button, .tabbar button,
+  .btn, .dialin-row button, .histrow, .bc-method, .stars .star {
+    transition: transform 0.08s ease;
+  }
+  .chip:active, .seg button:active, .mini-seg button:active,
+  .cfg-seg button:active, .tabbar button:active { transform: scale(0.96); }
   .chiprow.methods { margin-top: -6px; }
   .chiprow.methods .chip { font-size: 16px; padding: 0 14px; }
   /* Beans & Methods live on their own tabs now — show every option in a
@@ -846,8 +853,18 @@
   .app .controls { bottom: calc(59px + env(safe-area-inset-bottom)); }
   .app.brewing .controls { bottom: 0; }
 
+  /* After dial-in applies, the recipe numbers announce they changed */
+  .recipe.flash .stat b { animation: statFlash 0.9s ease; }
+  @keyframes statFlash {
+    0%, 35% { color: var(--accent); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * {
+      transition: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 </style>
 
@@ -2525,6 +2542,12 @@
   ringFill.style.strokeDashoffset = CIRC;
   const ringPhase = $("ringPhase");
   const ringWrap = document.querySelector(".ringwrap");
+  function flashRecipe() {
+    const el = $("recipe");
+    el.classList.remove("flash");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("flash");
+  }
   function setPhaseArc(from, to, total) {
     const len = Math.max(0, (to - from) / total) * CIRC;
     ringPhase.style.strokeDasharray = `${len} ${CIRC}`;
@@ -3098,12 +3121,14 @@
       adjApply(ab.dataset.adjapply);
       adjAppliedThisBrew = true;
       buildStatics(); // stats and method rows now show the adjusted numbers
+      flashRecipe();
       render();
       return;
     }
     if (e.target.closest("button[data-adjreset]")) {
       adjClear();
       buildStatics();
+      flashRecipe();
       render();
       return;
     }
