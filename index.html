@@ -1,7 +1,10 @@
 <meta charset="utf-8">
 <title>Drip Coffee Timer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='88'>☕</text></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 3.5h18l-5.8 8.7v2.3H8.8v-2.3z' fill='%23B85A2B'/><path d='M12 16.8c1.5 2 2.2 3.1 2.2 4a2.2 2.2 0 1 1-4.4 0c0-.9.7-2 2.2-4z' fill='%23B85A2B'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#B85A2B">
@@ -14,7 +17,7 @@
     /* Per-character fallback: Latin renders in the New York serif, while
        Hangul (absent from those faces) resolves to Apple SD Gothic Neo —
        the same Korean face used for body text and the spec-table labels. */
-    --display: ui-serif, "New York", Georgia, "Times New Roman",
+    --display: "Fraunces", ui-serif, "New York", Georgia, "Times New Roman",
       "Apple SD Gothic Neo", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
     --bg: #F0E4C9;
     --surface: #FAF3E0;
@@ -25,6 +28,7 @@
     --hot: #B85A2B;
     --iced: #557A95;
     --shade: rgba(74, 64, 58, 0.30);
+    --gold: #C2871E;
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -40,6 +44,7 @@
       --hot: #E89B4B;
       --iced: #8FB4C9;
       --shade: rgba(0, 0, 0, 0.55);
+      --gold: #EBB457;
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -48,6 +53,7 @@
   :root[data-theme="light"] {
     color-scheme: light;
     --shade: rgba(74, 64, 58, 0.30);
+    --gold: #C2871E;
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -62,6 +68,7 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --shade: rgba(0, 0, 0, 0.55);
+    --gold: #EBB457;
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -492,6 +499,11 @@
 
   .ringwrap { position: relative; margin: 2px auto 0; width: min(72vw, 280px); }
   .ringwrap svg { display: block; width: 100%; height: auto; transform: rotate(-90deg); }
+  .ic { width: 1em; height: 1em; vertical-align: -0.12em; display: inline-block; }
+  .ic-star { fill: var(--gold); }
+  .ic-cam { vertical-align: -0.16em; }
+  .brandmark { width: 19px; height: 19px; color: var(--accent); vertical-align: -2px; margin-right: 7px; }
+
   .ring-track { stroke: var(--track); }
   /* Faint arc marking the span of the current phase on the dial */
   .ring-phase { stroke: var(--accent); opacity: 0.22; }
@@ -529,12 +541,14 @@
     color: var(--accent);
   }
   .clock {
-    font-family: var(--display);
-    font-size: 56px;
-    font-weight: 700;
+    /* Digits stay on the system sans: Fraunces figures are proportional
+       and would make the countdown jiggle every second. */
+    font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    font-size: 54px;
+    font-weight: 800;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   .subclock {
     font-size: 13px;
@@ -748,7 +762,8 @@
     border-radius: 12px;
     cursor: pointer;
   }
-  .tabbar button .ico { font-size: 21px; line-height: 1; }
+  .tabbar button .ico { line-height: 0; }
+  .tabbar button .ico svg { width: 22px; height: 22px; display: block; }
   .tabbar button .lbl { font-size: 13px; font-weight: 700; }
   .tabbar button.on {
     color: var(--accent);
@@ -880,7 +895,7 @@
 
 <div class="app">
   <header>
-    <h1 id="title">Brew Timer<small id="subtitle">Pour-over drip</small></h1>
+    <h1 id="title"><svg class="brandmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4h17l-5.5 8.2v2H9v-2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 17.4c1.3 1.75 1.95 2.75 1.95 3.55a1.95 1.95 0 1 1-3.9 0c0-.8.65-1.8 1.95-3.55z" fill="currentColor"/></svg>Brew Timer<small id="subtitle">Pour-over drip</small></h1>
     <button class="langbtn" id="btnLang">한국어</button>
     <div class="seg" role="tablist" aria-label="Brew mode">
       <button id="btnHot" class="on" role="tab" aria-selected="true">HOT</button>
@@ -996,11 +1011,11 @@
   <div class="sec-guide" id="guide" style="display:flex;flex-direction:column;gap:12px"></div>
 
   <nav class="tabbar" id="tabbar">
-    <button data-tab="guide"><span class="ico">📖</span><span class="lbl" data-l="tabGuide"></span></button>
-    <button data-tab="beans"><span class="ico">🫘</span><span class="lbl" data-l="tabBeans"></span></button>
-    <button data-tab="methods"><span class="ico">🫖</span><span class="lbl" data-l="tabMethods"></span></button>
-    <button data-tab="brew" class="on"><span class="ico">☕</span><span class="lbl" data-l="tabBrew"></span></button>
-    <button data-tab="history"><span class="ico">🕘</span><span class="lbl" data-l="tabHistory"></span></button>
+    <button data-tab="guide"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.4C10.7 4 8.8 3.3 6.6 3.3c-1 0-1.9.13-2.6.37V18.3c.7-.24 1.6-.37 2.6-.37 2.2 0 4.1.74 5.4 2.07 1.3-1.33 3.2-2.07 5.4-2.07 1 0 1.9.13 2.6.37V3.67c-.7-.24-1.6-.37-2.6-.37-2.2 0-4.1.74-5.4 2.1zM12 5.4V20"/></svg></span><span class="lbl" data-l="tabGuide"></span></button>
+    <button data-tab="beans"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-30 12 12)"><ellipse cx="12" cy="12" rx="5.6" ry="8.1"/><path d="M12 4.2c-2.1 2.3-2.1 13.3 0 15.6"/></g></svg></span><span class="lbl" data-l="tabBeans"></span></button>
+    <button data-tab="methods"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 4.6h16.4M5.5 4.6l4 6.9h5l4-6.9M12 14.8v1.4M8 20.4h8"/></svg></span><span class="lbl" data-l="tabMethods"></span></button>
+    <button data-tab="brew" class="on"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.4h11.2v5a4.6 4.6 0 0 1-4.6 4.6H9.1a4.6 4.6 0 0 1-4.6-4.6zM15.7 11.6h1.6a2.7 2.7 0 0 1 0 5.4h-1.6M8.1 3.6c-.9 1.2-.9 2.4 0 3.6M12 3.6c-.9 1.2-.9 2.4 0 3.6"/></svg></span><span class="lbl" data-l="tabBrew"></span></button>
+    <button data-tab="history"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.4V12l3.2 2"/></svg></span><span class="lbl" data-l="tabHistory"></span></button>
   </nav>
 </div>
 
@@ -1083,7 +1098,7 @@
     tabGuide: ["Guide", "가이드"],
     restNow: ["poured ✓ — now rest", "붓기 완료 ✓ — 휴지"],
     histEmpty: ["No saved brews yet — finish a brew or scan a label and they'll appear here.", "저장된 추출이 아직 없어요 — 추출을 완료하거나 라벨을 스캔하면 여기에 나타납니다."],
-    scanChip: ["📷 Scan label", "📷 라벨 스캔"],
+    scanChip: ["Scan label", "라벨 스캔"],
     scanLoading: ["Loading scanner (first time only, ~4MB)…", "스캐너 로딩 중 (최초 1회, 약 4MB)…"],
     scanReading: ["Reading the label…", "라벨을 읽는 중…"],
     scanFailLoad: ["Scanner couldn't load — check your internet connection and try again.", "스캐너를 불러오지 못했어요 — 인터넷 연결을 확인하고 다시 시도하세요."],
@@ -2546,6 +2561,10 @@
   }
 
   const R = 124, CIRC = 2 * Math.PI * R;
+  // Drawn inline icons replace platform emoji in UI chrome
+  const STAR = `<svg class="ic ic-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.6 5.26 5.8.84-4.2 4.1.99 5.78L12 16.55l-5.19 2.73.99-5.78-4.2-4.1 5.8-.84z"/></svg>`;
+  const BEAN = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g transform="rotate(-30 12 12)"><ellipse cx="12" cy="12" rx="5.6" ry="8.1"/><path d="M12 4.2c-2.1 2.3-2.1 13.3 0 15.6"/></g></svg>`;
+  const CAM = `<svg class="ic ic-cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.6h3.2l1.6-2.1h6.4l1.6 2.1H20v10.3H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12.6" r="3.3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
   const $ = (id) => document.getElementById(id);
   const ringFill = $("ringFill");
   ringFill.style.strokeDasharray = CIRC;
@@ -2717,7 +2736,7 @@
     const ko = lang === "ko";
     const g = (en, k) => ko ? k : en;
     $("guide").innerHTML = `
-      <div class="gflow">${g("🫘 Beans → 🫖 Method → ☕ Brew", "🫘 원두 → 🫖 추출법 → ☕ 추출")}</div>
+      <div class="gflow">${g("Beans → Method → Brew", "원두 → 추출법 → 추출")}</div>
       <div class="gcard">
         <h3>${g("What this app does", "이 앱이 하는 일")}</h3>
         <p>${g("A pour-over brew guide with a live timer. Pick your bean, get the best method for it, then follow timed pour targets with sound cues — for the best-tasting cup, every time.",
@@ -2735,16 +2754,16 @@
       <div class="gcard">
         <h3>${g("How to brew", "추출하는 방법")}</h3>
         <ol>
-          <li>${g("<b>🫘 Beans</b>: pick your bean — or tap <b>📷 Scan label</b> and photograph the bag. Choose HOT/ICED and 1–2 cups.",
-                  "<b>🫘 원두</b>: 원두를 고르거나 <b>📷 라벨 스캔</b>으로 봉투를 찍으세요. HOT/ICED와 1–2잔을 선택합니다.")}</li>
-          <li>${g("<b>🫖 Methods</b>: ⭐ marks the best method for your bean. Open <b>Best method</b> for the full recipe — ratio, water temp, grind.",
-                  "<b>🫖 추출법</b>: ⭐가 내 원두에 가장 잘 맞는 방식입니다. <b>추출 레시피</b>를 열면 비율·물 온도·분쇄도가 나옵니다.")}</li>
+          <li>${g("<b>Beans</b>: pick your bean — or tap <b>Scan label</b> and photograph the bag. Choose HOT/ICED and 1–2 cups.",
+                  "<b>원두</b>: 원두를 고르거나 <b>라벨 스캔</b>으로 봉투를 찍으세요. HOT/ICED와 1–2잔을 선택합니다.")}</li>
+          <li>${g(`<b>Methods</b>: ${STAR} marks the best method for your bean. Open <b>Best method</b> for the full recipe — ratio, water temp, grind.`,
+                  `<b>추출법</b>: ${STAR}가 내 원두에 가장 잘 맞는 방식입니다. <b>추출 레시피</b>를 열면 비율·물 온도·분쇄도가 나옵니다.`)}</li>
           <li>${g("<b>Prepare</b>: weigh & grind the dose, heat water to the shown temperature, rinse the filter, tare your scale.",
                   "<b>준비</b>: 원두를 계량·분쇄하고, 표시된 온도로 물을 데우고, 필터를 린스하고, 저울을 0점 맞춥니다.")}</li>
-          <li>${g("<b>☕ Brew</b>: press <b>Start</b> as your first pour begins. The big card always says what to do right now — pour to the target, or rest.",
-                  "<b>☕ 추출</b>: 첫 푸어와 동시에 <b>시작</b>을 누르세요. 큰 카드가 지금 할 일을 알려줍니다 — 타깃까지 붓기, 또는 휴지.")}</li>
-          <li>${g("<b>After</b>: tell it how the cup tasted (😖😋😣) and it computes your grind fix for next time. Every brew saves to <b>🕘 History</b> for one-tap reuse.",
-                  "<b>추출 후</b>: 맛이 어땠는지(😖😋😣) 알려주면 다음번 분쇄 조정값을 계산해 줍니다. 모든 추출은 <b>🕘 기록</b>에 저장되어 한 번의 탭으로 재사용됩니다.")}</li>
+          <li>${g("<b>Brew</b>: press <b>Start</b> as your first pour begins. The big card always says what to do right now — pour to the target, or rest.",
+                  "<b>추출</b>: 첫 푸어와 동시에 <b>시작</b>을 누르세요. 큰 카드가 지금 할 일을 알려줍니다 — 타깃까지 붓기, 또는 휴지.")}</li>
+          <li>${g("<b>After</b>: tell it how the cup tasted (😖😋😣) and it computes your grind fix for next time. Every brew saves to <b>History</b> for one-tap reuse.",
+                  "<b>추출 후</b>: 맛이 어땠는지(😖😋😣) 알려주면 다음번 분쇄 조정값을 계산해 줍니다. 모든 추출은 <b>기록</b>에 저장되어 한 번의 탭으로 재사용됩니다.")}</li>
         </ol>
       </div>
       <div class="gcard">
@@ -2792,18 +2811,18 @@
     const b = bean();
     document.documentElement.classList.toggle("iced", mode === "iced");
 
-    $("beans").innerHTML = `<button class="chip scan" data-scan="1">${ui("scanChip")}</button>` + allBeans()
+    $("beans").innerHTML = `<button class="chip scan" data-scan="1">${CAM} ${ui("scanChip")}</button>` + allBeans()
       .map(x => `<button class="chip${x.id === beanId ? " on" : ""}" data-bean="${x.id}" role="tab" aria-selected="${x.id === beanId}">${tx(x.chip)}</button>`).join("");
     const recc = recommendFor(b, null, procOverride);
     $("methods").innerHTML = METHODS
-      .map(x => `<button class="chip${x.id === methodId ? " on" : ""}" data-method="${x.id}" role="tab" aria-selected="${x.id === methodId}">${x.id === recc.best ? "⭐ " : ""}${tx(x.chip)}</button>`).join("");
+      .map(x => `<button class="chip${x.id === methodId ? " on" : ""}" data-method="${x.id}" role="tab" aria-selected="${x.id === methodId}">${x.id === recc.best ? STAR + " " : ""}${tx(x.chip)}</button>`).join("");
     $("beaninfo").hidden = true; // folded into the collapsible info row
     const mi = METHODS.find(x => x.id === methodId);
     const recLine = methodId === recc.best
-      ? (lang === "ko" ? `⭐ ${tx(b.name)}에 추천하는 조합입니다` : `⭐ Recommended pairing for ${tx(b.name)}`)
+      ? (lang === "ko" ? `${STAR} ${tx(b.name)}에 추천하는 조합입니다` : `${STAR} Recommended pairing for ${tx(b.name)}`)
       : (lang === "ko"
-        ? `⭐ ${tx(b.name)} 추천: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`
-        : `⭐ Best for ${tx(b.name)}: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`);
+        ? `${STAR} ${tx(b.name)} 추천: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`
+        : `${STAR} Best for ${tx(b.name)}: <b>${methodName(recc.best)}</b> — ${tx(recc.reason)}`);
     $("methodinfo").innerHTML = `<span class="inforow" role="button" aria-expanded="${infoOpen}">${recLine} <span class="chevlite">${infoOpen ? "▴" : "▾"}</span></span>`
       + (infoOpen
         ? `<div class="infoext"><b>${tx(mi.chip)}</b> · ${tx(mi.who)}.<br>${tx(mi.pick)}.<br><b>${tx(b.name)}</b> · ${tx(b.proc)} — ${tx(b.notes)}</div>`
@@ -2811,8 +2830,8 @@
     $("methodinfo").onclick = () => { infoOpen = !infoOpen; buildStatics(); };
 
     $("setupSummary").innerHTML =
-      `<button class="chip" data-go="beans">☕ ${tx(b.chip)}</button>`
-      + `<button class="chip" data-go="methods">${methodId === recc.best ? "⭐ " : ""}${tx(mi.chip)}</button>`;
+      `<button class="chip" data-go="beans">${BEAN} ${tx(b.chip)}</button>`
+      + `<button class="chip" data-go="methods">${methodId === recc.best ? STAR + " " : ""}${tx(mi.chip)}</button>`;
     document.querySelectorAll("#setupSummary .chip").forEach(el =>
       el.addEventListener("click", () => switchTab(el.dataset.go)));
 
@@ -2874,8 +2893,8 @@
       </div>
       <p class="bc-why">${tx(b.why)}</p>
       <button class="bc-method" id="beanCardGo">${ko2
-        ? `⭐ ${methodName(recc.best)}(으)로 추출하기 →`
-        : `Brew with ⭐ ${methodName(recc.best)} →`}</button>`;
+        ? `${STAR} ${methodName(recc.best)}(으)로 추출하기 →`
+        : `Brew with ${STAR} ${methodName(recc.best)} →`}</button>`;
     $("beanCardGo").onclick = () => { if (methodId !== recc.best) { methodId = recc.best; persist(); } switchTab("methods"); buildStatics(); reset(); };
 
     $("lblGrinder").textContent = ui("lblGrinder");
@@ -3479,8 +3498,8 @@
       const b = allBeans().find(x => x.id === hit.bean);
       const altNames = hit.alts.map(methodName).join(", ");
       scanNote(lang === "ko"
-        ? `✅ <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>⭐ 추천 추출법: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">대안: ${altNames}</span>`
-        : `✅ <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>⭐ Best method: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">Also good: ${altNames}</span>`);
+        ? `<span style="color:var(--done);font-weight:800">✓</span> <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>${STAR} 추천 추출법: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">대안: ${altNames}</span>`
+        : `<span style="color:var(--done);font-weight:800">✓</span> <b>${ui("scanFound")}</b>: ${hit.tags.join(" · ")} → <b>${tx(b.chip)}</b><br>${STAR} Best method: <b>${methodName(hit.method)}</b> — ${hit.reason}<br><span style="opacity:.7">Also good: ${altNames}</span>`);
     } catch (e) {
       const msg = stage === "image" ? ui("scanFailImage")
         : stage === "load" || stage === "lang" ? ui("scanFailLoad")
