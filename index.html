@@ -24,6 +24,7 @@
     --track: rgba(74, 64, 58, 0.10);
     --hot: #B85A2B;
     --iced: #557A95;
+    --shade: rgba(74, 64, 58, 0.30);
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -38,6 +39,7 @@
       --track: rgba(240, 230, 210, 0.11);
       --hot: #E89B4B;
       --iced: #8FB4C9;
+      --shade: rgba(0, 0, 0, 0.55);
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -45,6 +47,7 @@
   :root { color-scheme: light dark; }
   :root[data-theme="light"] {
     color-scheme: light;
+    --shade: rgba(74, 64, 58, 0.30);
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -58,6 +61,7 @@
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
+    --shade: rgba(0, 0, 0, 0.55);
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -163,7 +167,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    border: 1px solid var(--line);
+    border: 1px solid transparent;
     background: var(--surface);
     color: var(--ink);
     font: 600 17px/1.4 var(--display);
@@ -173,7 +177,7 @@
     white-space: nowrap;
   }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .chip.scan { border-style: dashed; }
+  .chip.scan { border-style: dashed; border-color: var(--line); }
   /* Press feedback: every tappable control compresses slightly, smoothly */
   .chip, .seg button, .mini-seg button, .cfg-seg button, .tabbar button,
   .btn, .dialin-row button, .histrow, .bc-method, .stars .star {
@@ -584,8 +588,8 @@
     margin-top: auto;
     position: sticky;
     bottom: 0;
-    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 78%, transparent);
+    padding: 16px 0 max(10px, env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 62%, transparent);
   }
   .btn {
     appearance: none;
@@ -597,7 +601,7 @@
     cursor: pointer;
   }
   .btn:active { transform: scale(0.98); }
-  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 5px 16px -7px var(--shade); }
   .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); font-size: 14px; }
 
   .onboard {
@@ -725,6 +729,7 @@
     grid-template-columns: repeat(5, 1fr);
     background: var(--surface);
     border-top: 1px solid var(--line);
+    box-shadow: 0 -5px 18px -10px var(--shade);
     padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
     z-index: 50;
   }
