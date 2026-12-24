@@ -602,17 +602,22 @@
   .controls {
     display: grid;
     grid-template-columns: 1fr 96px;
-    gap: 10px;
+    gap: 8px;
     margin-top: auto;
     position: sticky;
     bottom: 0;
-    padding: 16px 0 max(10px, env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--bg) 62%, transparent);
+    padding: 8px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: 0 10px 30px -12px var(--shade);
   }
   .btn {
     appearance: none;
     border: 0;
-    border-radius: 20px;
+    border-radius: 18px;
     font: 700 19px/1 var(--display);
     letter-spacing: 0.04em;
     padding: 18px 0;
@@ -758,7 +763,7 @@
     z-index: 50;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .tabbar { background: var(--surface); }
+    .tabbar, .controls { background: var(--surface); }
   }
   .tabbar button {
     appearance: none;
@@ -882,9 +887,9 @@
   }
 
   .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .app.brewing { padding-bottom: 6px; }
+  .app.brewing { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   .app .controls { bottom: calc(78px + env(safe-area-inset-bottom)); }
-  .app.brewing .controls { bottom: 0; }
+  .app.brewing .controls { bottom: calc(10px + env(safe-area-inset-bottom)); }
 
   /* After dial-in applies, the recipe numbers announce they changed */
   .recipe.flash .stat b { animation: statFlash 0.9s ease; }
