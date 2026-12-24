@@ -29,7 +29,7 @@
     --iced: #557A95;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
-    --glass: rgba(250, 243, 224, 0.75);
+    --glass: rgba(250, 243, 224, 0.52); --glint: rgba(255, 255, 255, 0.6); --sheen: rgba(255, 255, 255, 0.4);
     --accent: var(--hot);
     --accent-ink: #FFF8EA;
     --done: #5E7E52;
@@ -46,7 +46,7 @@
       --iced: #8FB4C9;
       --shade: rgba(0, 0, 0, 0.55);
       --gold: #EBB457;
-      --glass: rgba(59, 51, 42, 0.72);
+      --glass: rgba(59, 51, 42, 0.48); --glint: rgba(255, 255, 255, 0.22); --sheen: rgba(255, 255, 255, 0.09);
       --accent-ink: #2A1F10;
       --done: #9BBF8E;
     }
@@ -56,7 +56,7 @@
     color-scheme: light;
     --shade: rgba(74, 64, 58, 0.30);
     --gold: #C2871E;
-    --glass: rgba(250, 243, 224, 0.75);
+    --glass: rgba(250, 243, 224, 0.52); --glint: rgba(255, 255, 255, 0.6); --sheen: rgba(255, 255, 255, 0.4);
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -72,7 +72,7 @@
     color-scheme: dark;
     --shade: rgba(0, 0, 0, 0.55);
     --gold: #EBB457;
-    --glass: rgba(59, 51, 42, 0.72);
+    --glass: rgba(59, 51, 42, 0.48); --glint: rgba(255, 255, 255, 0.22); --sheen: rgba(255, 255, 255, 0.09);
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -607,12 +607,12 @@
     position: sticky;
     bottom: 0;
     padding: 8px;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
+    background: linear-gradient(165deg, var(--sheen), rgba(255, 255, 255, 0) 45%), var(--glass);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
     border: 1px solid var(--line);
     border-radius: 26px;
-    box-shadow: 0 10px 30px -12px var(--shade);
+    box-shadow: inset 0 1px 0 var(--glint), 0 10px 30px -12px var(--shade);
   }
   .btn {
     appearance: none;
@@ -753,12 +753,12 @@
     width: min(396px, calc(100% - 24px));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
+    background: linear-gradient(165deg, var(--sheen), rgba(255, 255, 255, 0) 45%), var(--glass);
+    -webkit-backdrop-filter: blur(14px) saturate(1.25);
+    backdrop-filter: blur(14px) saturate(1.25);
     border: 1px solid var(--line);
     border-radius: 28px;
-    box-shadow: 0 10px 30px -12px var(--shade);
+    box-shadow: inset 0 1px 0 var(--glint), 0 10px 30px -12px var(--shade);
     padding: 6px;
     z-index: 50;
   }
