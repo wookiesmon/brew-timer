@@ -74,6 +74,9 @@
     <p class="small muted" id="scoreLine" style="margin:12px 0 0"></p>
   </div>
 
+  <div id="briefCard"></div>
+  <button class="btn block" id="sosBtn" style="margin:12px 0;display:flex;align-items:center;justify-content:center;gap:4px"><span data-i18n="sos_btn"></span><span class="small" style="opacity:.8;font-weight:500">· <span data-i18n="sos_sub"></span></span></button>
+
   <div class="card soft" id="nextCard">
     <div class="eyebrow" data-i18n="next_up"></div>
     <div class="spread" style="margin-top:4px"><div><b id="nextLabel"></b><div class="small muted" id="nextSub"></div></div><button class="btn" id="nextBtn"></button></div>
@@ -136,6 +139,7 @@
   <p class="small muted" style="margin:4px 0 0" data-i18n="br_lead"></p></header>
   <div class="presets" id="presets" style="margin-top:14px"></div>
   <div class="card">
+    <div id="tension"></div>
     <div class="pacer"><div class="orb" id="orb"></div><div class="cue" aria-live="polite"><b id="cue"></b><span class="small muted" id="cueTime"></span></div></div>
     <div class="seg" role="group" id="durSeg"></div>
     <button class="btn block" id="bStart" style="margin-top:12px"></button>

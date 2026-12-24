@@ -54,14 +54,16 @@ function normalize(d){
     const c = obj(v).checkin, done = {};
     for (const [h,x] of Object.entries(obj(obj(v).done))) if (x===true) done[h] = true;
     const hl = cleanHealth(obj(v).health);
-    days[k] = {done, health: hl, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
+    days[k] = {done, health: hl, brief: obj(v).brief===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
   }
   o.days = days;
   const weekly = {};
   for (const [k,v] of Object.entries(obj(o.weekly))) if (KEY_RE.test(k)) { const m=obj(v); weekly[k] = {waist:numOrNull(m.waist), weight:numOrNull(m.weight), hrv:numOrNull(m.hrv), rhr:numOrNull(m.rhr)}; }
   o.weekly = weekly;
   const pss = {}; for (const [k,v] of Object.entries(obj(o.pss))) if (KEY_RE.test(k) && numOrNull(v)!=null) pss[k] = v; o.pss = pss;
-  o.breath = Array.isArray(o.breath) ? o.breath.filter(x => x && numOrNull(x.t)!=null && numOrNull(x.s)!=null) : [];
+  const rating = v => Number.isInteger(v) && v>=1 && v<=10 ? v : null;
+  o.breath = (Array.isArray(o.breath) ? o.breath : []).filter(x => x && numOrNull(x.t)!=null && numOrNull(x.s)!=null)
+    .map(x => ({t:x.t, s:x.s, p:String(x.p||""), pre:rating(x.pre), post:rating(x.post), tag:TAG_LIST.includes(x.tag) ? x.tag : null}));
   s.lastSync = numOrNull(s.lastSync);
   const seen = new Set();
   o.stack = (Array.isArray(o.stack) ? o.stack : []).map(obj).filter(x => typeof x.id==="string" && /^[a-z0-9_]{1,40}$/.test(x.id) && !seen.has(x.id) && seen.add(x.id))
@@ -264,12 +266,34 @@ function scoreFor(k){
 function miniRing(p,label){ const c=2*Math.PI*13; return `<div class="mini"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--primary-soft)" stroke-width="5"/><circle cx="17" cy="17" r="13" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><span><b>${label}</b> <span class="muted">${Math.round(p*100)}%</span></span></div>`; }
 
 /* ---------- TODAY ---------- */
+// Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
+// Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
+function briefHTML(k){
+  const d = day(k), dn = dayNum(k);
+  if (currentSlot()!=="morning" || dn<1 || dn>84 || d.brief) return "";
+  const c = sched(), T = m => fmtTime(fromMin(m)), yk = keyOf(addDays(parseKey(k),-1));
+  const need = Math.min(9, Math.max(7, Math.round(c.sleepH*2)/2));
+  const sleep = (d.checkin && d.checkin.sleep) ?? (d.health && d.health.sleep) ?? (S.days[yk] && S.days[yk].health && S.days[yk].health.sleep) ?? null;
+  const hrv = healthSeries("hrv"), lastH = hrv.length ? last(hrv)[1] : null, base = hrv.length>=4 ? avg(hrv.slice(-8,-1).map(x=>x[1])) : null;
+  let word = null;
+  if (sleep!=null){
+    const lowHrv = base && lastH < base*0.85, okHrv = !base || lastH >= base*0.95;
+    word = sleep < need-1.5 || lowHrv ? "brief_easy" : sleep >= need-0.5 && okHrv ? "brief_ready" : "brief_steady";
+  }
+  const plan = weekPlan(weekOf(k))[parseKey(k).getDay()], work = plan.kind==="rest" ? t("brief_rest") : workoutText(plan, weekOf(k))[0];
+  return `<div class="card info"><div class="spread"><b>${t("brief_title")}</b><button class="btn line" data-brief="hide" style="min-height:36px;padding:6px 12px;font-size:13px">${t("brief_hide")}</button></div>
+    <p class="small" style="margin:8px 0 4px">${esc(sleep!=null ? t("brief_sleep",{h:fmtNum(sleep),need:fmtNum(need)}) : t("brief_nosleep"))}</p>
+    ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word))}</b></p>`:""}
+    <p class="small" style="margin:4px 0">${esc(t("brief_times",{caf:T(c.caf),work,bed:T(c.bed)}))}</p>
+    <p class="small muted" style="margin:4px 0 0">${esc(t("brief_focus",{focus:t("wk"+weekOf(k))}))}</p></div>`;
+}
 function renderToday(){
   const k = todayKey(), w = weekOf(k), ph = phaseOf(w), d = day(k), dn = dayNum(k);
   $("#phaseEyebrow").textContent = dn<1 ? t("starts_on",{date:fmtDate(S.settings.start,{month:"short",day:"numeric"})}) : t("phase_eyebrow",{n:ph.n,name:t("ph"+ph.n)});
   $("#weekChip").textContent = dn<1 ? (dn===0 ? t("starts_tomorrow") : t("starts_in",{n:1-dn})) : dn>84 ? t("program_done") : t("week_chip",{w,d:dn});
   $("#dateLine").textContent = fmtDate(k,{weekday:"long",month:"long",day:"numeric"});
   $("#segbar").innerHTML = Array.from({length:12},(_,i)=>`<i class="${i+1<w?"done":i+1===w?"now":""}"></i>`).join("");
+  $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
   if (scoreEl.textContent !== String(sc.score) && scoreEl.dataset.ready && !reduce){ scoreEl.classList.remove("flash"); void scoreEl.offsetWidth; scoreEl.classList.add("flash"); }
@@ -368,7 +392,30 @@ const PRESETS = [
   {id:"box",steps:[["cue_inhale",4,1],["cue_hold",4,1],["cue_exhale",4,.45],["cue_hold",4,.45]]}
 ];
 let bPreset = PRESETS[0], bDur = 300, bRun = null;
+// Tension rating before a session, and after it (with what was happening) on the saved session.
+let bTension = {pre:null, idx:null};
+const scale10 = (k, v) => `<div class="picks" style="grid-template-columns:repeat(5,1fr);margin:6px 0 4px">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button type="button" data-tk="${k}" data-v="${i}" aria-pressed="${v===i}">${i}</button>`).join("")}</div><div class="spread small muted"><span>${t("t_low")}</span><span>${t("t_high")}</span></div>`;
+function renderTension(){
+  const el = $("#tension");
+  if (bRun) { el.innerHTML = ""; return; }
+  const b = bTension.idx!=null ? S.breath[bTension.idx] : null;
+  if (b) el.innerHTML = `<div class="small" style="font-weight:500">${t("t_post")}</div>${scale10("post", b.post)}${b.post!=null ? `<div class="small" style="font-weight:500;margin-top:10px">${t("t_tag_q")}</div><div class="chips">${TAG_LIST.map(x=>`<button type="button" data-ttag="${x}" aria-pressed="${b.tag===x}">${t("tag_"+x)}</button>`).join("")}</div>` : ""}`;
+  else el.innerHTML = `<div class="small" style="font-weight:500">${t("t_pre")}</div>${scale10("pre", bTension.pre)}`;
+}
+$("#tension").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const s = bTension.idx!=null ? S.breath[bTension.idx] : null;
+  if (b.dataset.tk==="pre") bTension.pre = +b.dataset.v;
+  if (b.dataset.tk==="post" && s){ s.post = +b.dataset.v; save(); if (s.pre!=null) toast(t("t_drop",{a:s.pre,b:s.post})); }
+  if (b.dataset.ttag && s){ s.tag = s.tag===b.dataset.ttag ? null : b.dataset.ttag; save(); }
+  renderTension();
+  const again = $(`#tension [data-tk="${b.dataset.tk}"][data-v="${b.dataset.v}"], #tension [data-ttag="${b.dataset.ttag}"]`); if (again) again.focus();
+};
+// "Stressed right now?": straight to a 1-minute cyclic-sighing reset with a tension rating.
+function startSOS(){ bPreset = PRESETS[0]; bDur = 60; bTension = {pre:null, idx:null}; show("breathe"); }
+$("#sosBtn").onclick = startSOS;
 function renderBreathe(){
+  renderTension();
   $("#presets").innerHTML = PRESETS.map(p=>`<button class="preset" data-p="${p.id}" aria-pressed="${p===bPreset}"><b>${t("p_"+p.id)}</b><span class="small muted">${t("p_"+p.id+"_d")}</span></button>`).join("");
   $("#durSeg").innerHTML = [60,180,300,600].map(s=>`<button data-d="${s}" aria-pressed="${s===bDur}">${t("min_n",{n:s/60})}</button>`).join("");
   if (!bRun){ $("#cue").textContent = t("ready"); $("#bStart").textContent = t("start"); }
@@ -383,12 +430,12 @@ function stopBreath(done){
   const secs = bRun ? Math.round((Date.now()-bRun.start)/1000) : 0; bRun=null;
   $("#cueTime").textContent="";
   const orb=$("#orb"); orb.style.transition="transform 1s"; orb.style.transform="scale(.45)";
-  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id}); day(todayKey()).done.breath_am = true; save(); toast(done?t("toast_breath_done"):t("toast_breath_saved",{n:Math.round(secs/60)})); }
+  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id,pre:bTension.pre,post:null,tag:null}); bTension = {pre:null, idx:S.breath.length-1}; day(todayKey()).done.breath_am = true; save(); toast(done?t("toast_breath_done"):t("toast_breath_saved",{n:Math.round(secs/60)})); }
   renderBreathe(); if (done) $("#cue").textContent = t("well_done");
 }
 $("#bStart").onclick = () => {
   if (bRun) return stopBreath(false);
-  bRun = {start:Date.now(), i:0}; $("#bStart").textContent=t("stop");
+  bRun = {start:Date.now(), i:0}; bTension.idx = null; renderTension(); $("#bStart").textContent=t("stop");
   const orb=$("#orb");
   const step = () => {
     if (!bRun) return;
@@ -452,6 +499,8 @@ function renderProgress(){
   if (goodSleep.length>=4 && badSleep.length>=3){ const d=avg(badSleep.map(r=>r.st))-avg(goodSleep.map(r=>r.st)); ins.push(t("ins_sleep_html",{d:Math.abs(d).toFixed(1),dir:dir(d),n:goodSleep.length+badSleep.length})); }
   const hiH = rows.filter(r=>r.hp>=.7), loH = rows.filter(r=>r.hp<.5);
   if (hiH.length>=4 && loH.length>=3){ const d=avg(loH.map(r=>r.st))-avg(hiH.map(r=>r.st)); ins.push(t("ins_habits_html",{d:Math.abs(d).toFixed(1),dir:dir(d)})); }
+  const rated = S.breath.filter(b=>b.pre!=null && b.post!=null);
+  if (rated.length>=3) ins.push(t("ins_sos_html",{d:avg(rated.map(b=>b.pre-b.post)).toFixed(1), n:rated.length}));
   if (waist.length>=2){ const d=waist[0][1]-last(waist)[1]; ins.push(d>0 ? t("ins_waist_down_html",{d:d.toFixed(1)+" "+L.u, pace: imperial() ? "¼–½ "+t("u_in") : "0.5–1 "+t("u_cm")}) : esc(t(weekOf(todayKey())<=3 ? "ins_waist_early" : "ins_waist_flat"))); }
   $("#insights").innerHTML = (ins.length ? ins : [esc(t("ins_empty"))]).map(x=>`<div class="card soft">${ICON.bulb}${x}</div>`).join("");
   const p = Object.keys(S.pss).sort();
@@ -778,7 +827,8 @@ $("#obNext").onclick = () => {
 };
 
 applyTheme(); applyI18n(); setMode("daily");
-if (!S.settings.start) wizard(false); else { renderToday(); syncFromHash(); }
+document.addEventListener("click", e => { if (e.target.closest("[data-brief]")){ day(todayKey()).brief = true; save(); renderToday(); } });
+if (!S.settings.start) wizard(false); else { renderToday(); syncFromHash(); if (location.hash==="#sos"){ history.replaceState(null,"",location.pathname); startSOS(); } }
 // refresh when returning to the app, or when the app day rolls over while open
 let lastKey = todayKey();
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !W_){ lastKey=todayKey(); renderAll(); } });

@@ -311,6 +311,20 @@
   sync_clip_denied: "Couldn't read the clipboard. Paste the text into the box instead.",
   m_steps: "{n} steps", m_sleep: "{n} h sleep", m_hrv: "HRV {n} ms", m_rhr: "RHR {n} bpm",
 
+  /* stressed-now reset & morning briefing */
+  sos_btn: "Stressed right now?", sos_sub: "1-minute reset",
+  t_pre: "How tense do you feel right now?", t_post: "And now?", t_low: "Calm", t_high: "Very tense",
+  t_tag_q: "What was happening?", t_drop: "Tension {a} → {b}",
+  ins_sos_html: "Your resets lowered tension by <b>{d} points</b> on average (n={n} sessions).",
+  brief_title: "Morning briefing", brief_hide: "Hide for today",
+  brief_sleep: "Slept {h} h · you need about {need} h",
+  brief_nosleep: "Log or sync last night's sleep to see how rested you are.",
+  brief_ready: "Ready: a good day for your planned workout.",
+  brief_steady: "Steady: keep today's plan at a comfortable pace.",
+  brief_easy: "Go easy: swap any hard session for Zone 2 and get to bed on time.",
+  brief_times: "Caffeine until {caf} · {work} · lights out {bed}",
+  brief_focus: "This week: {focus}", brief_rest: "Rest day",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

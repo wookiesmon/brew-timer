@@ -310,6 +310,20 @@
   sync_clip_denied: "클립보드를 읽지 못했어요. 대신 아래 칸에 텍스트를 붙여넣으세요.",
   m_steps: "{n}보", m_sleep: "수면 {n}시간", m_hrv: "HRV {n} ms", m_rhr: "안정 심박 {n} bpm",
 
+  /* 스트레스 리셋 & 아침 브리핑 */
+  sos_btn: "지금 스트레스 받나요?", sos_sub: "1분 리셋",
+  t_pre: "지금 얼마나 긴장돼 있나요?", t_post: "지금은요?", t_low: "편안함", t_high: "매우 긴장",
+  t_tag_q: "무슨 일이 있었나요?", t_drop: "긴장도 {a} → {b}",
+  ins_sos_html: "리셋으로 긴장도가 평균 <b>{d}점</b> 내려갔어요 (n={n}회).",
+  brief_title: "아침 브리핑", brief_hide: "오늘은 숨기기",
+  brief_sleep: "{h}시간 잤어요 · 필요한 수면은 약 {need}시간",
+  brief_nosleep: "어젯밤 수면을 기록하거나 동기화하면 회복 상태를 볼 수 있어요.",
+  brief_ready: "준비됨: 계획한 운동을 하기 좋은 날이에요.",
+  brief_steady: "보통: 오늘 계획을 편한 강도로 이어가요.",
+  brief_easy: "살살: 힘든 운동은 존 2로 바꾸고 제시간에 잠자리에 드세요.",
+  brief_times: "카페인 {caf}까지 · {work} · 취침 {bed}",
+  brief_focus: "이번 주: {focus}", brief_rest: "휴식일",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "시간"
 };

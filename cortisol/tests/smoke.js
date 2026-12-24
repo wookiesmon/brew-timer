@@ -84,8 +84,18 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("vitamin D over 4,000 IU is flagged", card.includes("upper limit"));
     check("ginkgo + fish oil bleeding warning", /thin the blood/.test(card));
 
+    // 5b. Stressed-now reset: 1-minute preset, tension before/after, what was happening
+    await p.click("nav [data-tab=today]"); await p.click("#sosBtn");
+    await p.waitForFunction(() => document.querySelector("#v-breathe").classList.contains("on"));
+    check("SOS opens a 1-minute reset", await p.evaluate(() => bDur === 60 && bPreset.id === "sigh"));
+    await p.click('#tension [data-tk=pre][data-v="7"]'); await p.click("#bStart");
+    await p.evaluate(() => { bRun.start -= 61000; stopBreath(true); });
+    await p.click('#tension [data-tk=post][data-v="3"]'); await p.click("#tension [data-ttag=Work]");
+    const sess = await p.evaluate(() => JSON.parse(localStorage.getItem("ebb.v1")).breath.slice(-1)[0]);
+    check("reset saves tension 7 → 3 and the trigger", sess.pre === 7 && sess.post === 3 && sess.tag === "Work");
+
     // 6. Every tab renders in Korean
-    await p.selectOption("#setLang", "ko");
+    await p.click("nav [data-tab=plan]"); await p.selectOption("#setLang", "ko");
     for (const tab of ["today", "checkin", "breathe", "progress", "plan"]) await p.click(`nav [data-tab=${tab}]`);
     check("Korean UI renders", (await p.textContent("nav [data-tab=today]")).includes("오늘"));
 
@@ -101,6 +111,21 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
 
     check("no console errors", errs.length === 0, errs.slice(0, 3).join(" / "));
     await ctx.close();
+
+    // 9. Morning briefing at 9:15 after a short night, then hidden for the day
+    const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const m = await mctx.newPage();
+    const now = new Date(); now.setHours(9, 15, 0, 0);
+    await m.clock.install({ time: now });
+    const today = ymd(now);
+    await m.addInitScript((today) => { if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: today, wake: "08:00", bed: "00:00", lang: "en" }, days: { [today]: { done: {}, checkin: { stress: 5, sleep: 6 } } }, weekly: {}, pss: {}, breath: [], stack: [] })); }, today);
+    await m.goto(URL);
+    const brief = await m.textContent("#briefCard");
+    check("morning briefing shows sleep vs need", brief.includes("Slept 6 h") && brief.includes("8 h"), brief.slice(0, 60));
+    check("short night reads as Go easy", brief.includes("Go easy"));
+    await m.click("[data-brief=hide]");
+    check("briefing hides for the day", (await m.textContent("#briefCard")).trim() === "");
+    await mctx.close();
   } catch (e) {
     check("test run completed", false, e.message.split("\n")[0]);
   } finally {
