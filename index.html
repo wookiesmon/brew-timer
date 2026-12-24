@@ -42,7 +42,9 @@
       --done: #9BBF8E;
     }
   }
+  :root { color-scheme: light dark; }
   :root[data-theme="light"] {
+    color-scheme: light;
     --bg: #F0E4C9;
     --surface: #FAF3E0;
     --ink: #4A403A;
@@ -55,6 +57,7 @@
     --done: #5E7E52;
   }
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #2E2721;
     --surface: #3B332A;
     --ink: #F0E6D2;
@@ -69,8 +72,9 @@
   :root.iced { --accent: var(--iced); }
 
   * { box-sizing: border-box; }
-  html, body { margin: 0; }
+  html, body { margin: 0; overscroll-behavior-y: none; }
   body {
+    -webkit-touch-callout: none;
     background: var(--bg);
     color: var(--ink);
     font-family: -apple-system, "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", system-ui, sans-serif;
@@ -2545,7 +2549,13 @@
     o.start(when);
     o.stop(when + dur + 0.05);
   }
+  // Haptic tap alongside the chimes — Android browsers only; everywhere
+  // else navigator.vibrate is absent and this is a silent no-op.
+  function buzz(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
   function chimePhase() {
+    buzz([60, 60, 60]);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     beep(880, 0.18, t, 0.25);
@@ -2556,6 +2566,7 @@
     beep(660, 0.09, audioCtx.currentTime, 0.15);
   }
   function chimeStart() {
+    buzz(40);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     beep(523.25, 0.15, t, 0.22);
@@ -2567,6 +2578,7 @@
     beep(880, 0.12, audioCtx.currentTime, 0.2);
   }
   function chimeDone() {
+    buzz([80, 70, 80, 70, 160]);
     if (!audioCtx) return;
     const t = audioCtx.currentTime;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => beep(f, 0.35, t + i * 0.14, 0.22));
