@@ -91,11 +91,18 @@ section.view{display:none}section.view.on{display:block}
 .habit .box{width:28px;height:28px;border-radius:8px;border:2px solid var(--border);flex:none;display:grid;place-items:center;transition:.2s}
 .habit.done{background:var(--primary-soft);border-color:transparent}
 .habit.done .box{background:var(--primary);border-color:var(--primary)}
+.hrow{display:flex;gap:6px;align-items:stretch;margin:6px 0}
+.hrow .habit{margin:0;flex:1;min-width:0}
+.tiny{flex:none;min-width:56px;border:0;border-radius:14px;background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;box-shadow:var(--shadow)}
+.tiny[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary-strong)}
+.tiny:active{transform:scale(.96)}
+.habit.half{background:var(--primary-soft);border-color:transparent}
+.habit.half .box{background:linear-gradient(90deg,var(--primary) 50%,transparent 50%);border-color:var(--primary)}
 .habit.done .box::after{content:"";width:12px;height:7px;border:2.5px solid var(--on-primary);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
 .habit .t{flex:1;min-width:0}
 .habit .l{font-weight:500}
 .habit .s{font-size:13px;color:var(--muted)}
-.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;vertical-align:1px}
+.tag{white-space:nowrap;display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;margin-left:6px;vertical-align:1px}
 /* forms */
 label.f{display:block;margin:14px 0 6px;font-weight:500}
 input[type=number],input[type=date],input[type=text],select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);min-height:44px}

@@ -5,3 +5,4 @@
 - 2026-10-27: v2. Personalised onboarding wizard (language, age/sex, units, daily schedule, lunch habit, existing activity, wearable, safety). Habit times come from the user's own schedule, and the training week is built around their activity. English + Korean, US units.
 - 2026-10-28: v3. My supplements: a 79-item catalog (EN/KO) with checks for upper limits, safety answers, interactions, lab tests and skip-rated items; matching program items are hidden. Apple Health sync through a one-time Shortcut.
 - 2026-12-24: v4, first evolution cycle. Brew-timer UI craft; code split into index.html, app.css and app.js; smoke test (19 checks); "Stressed right now?" reset with before/after tension; morning briefing. Living Bot now runs every other day with a trend scan.
+- 2026-12-24: v5. Two-minute habits and gentle catch-up (retention). The Living Bot now runs daily with a million-download scorecard review and a single rolling PR.
