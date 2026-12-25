@@ -325,6 +325,18 @@
   brief_times: "Caffeine until {caf} · {work} · lights out {bed}",
   brief_focus: "This week: {focus}", brief_rest: "Rest day",
 
+  /* 2-minute habits & gentle catch-up */
+  tiny_chip: "2 min", tiny_tag: "2-min", tiny_aria: "Do the 2-minute version: {t}",
+  h_wake_tiny: "Up within 30 min of your time", h_light_tiny: "2 minutes by a bright window", h_breath_tiny: "3 slow breaths",
+  h_pbreak_tiny: "Add one protein food", h_lunch_tiny: "Add one vegetable", h_walk_l_tiny: "A 2-minute walk",
+  h_steps_tiny: "A 5-minute walk", h_train_tiny: "5 minutes: one set or an easy walk", h_dinner_tiny: "Fill half the plate with veg",
+  h_walk_d_tiny: "A 2-minute walk", h_dim_tiny: "Screens off 30 min before bed", h_journal_tiny: "Write one line",
+  h_bed_tiny: "In bed within 30 min of your time",
+  back_title: "Welcome back", back_body: "You were away for {n} days. That's normal and nothing is lost. How do you want to continue?",
+  back_resume: "Pick up where I left off", back_pause: "Pause the program clock for {n} days",
+  back_easy: "Easy days: the 2-minute version of any habit counts in full until the day after tomorrow.",
+  toast_resumed: "Welcome back. Three easy days start now.", toast_paused: "Clock paused. You're back on day {d}.",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

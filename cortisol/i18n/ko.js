@@ -324,6 +324,18 @@
   brief_times: "카페인 {caf}까지 · {work} · 취침 {bed}",
   brief_focus: "이번 주: {focus}", brief_rest: "휴식일",
 
+  /* 2분 습관 & 다시 시작하기 */
+  tiny_chip: "2분", tiny_tag: "2분", tiny_aria: "2분 버전으로 하기: {t}",
+  h_wake_tiny: "정한 시간 30분 안에 일어나기", h_light_tiny: "밝은 창가에서 2분", h_breath_tiny: "천천히 세 번 숨쉬기",
+  h_pbreak_tiny: "단백질 음식 하나 더하기", h_lunch_tiny: "채소 하나 더하기", h_walk_l_tiny: "2분 걷기",
+  h_steps_tiny: "5분 걷기", h_train_tiny: "5분: 한 세트 또는 가벼운 걷기", h_dinner_tiny: "접시의 절반을 채소로",
+  h_walk_d_tiny: "2분 걷기", h_dim_tiny: "자기 30분 전 화면 끄기", h_journal_tiny: "한 줄만 쓰기",
+  h_bed_tiny: "정한 시간 30분 안에 잠자리에 들기",
+  back_title: "다시 오셨네요", back_body: "{n}일 동안 쉬었어요. 흔한 일이고, 잃은 건 없어요. 어떻게 이어갈까요?",
+  back_resume: "멈춘 곳에서 이어가기", back_pause: "프로그램 시계를 {n}일 멈추기",
+  back_easy: "쉬운 날: 모레까지는 어떤 습관이든 2분 버전도 전부 인정돼요.",
+  toast_resumed: "다시 오신 걸 환영해요. 쉬운 3일이 시작돼요.", toast_paused: "시계를 멈췄어요. {d}일차로 돌아왔어요.",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "시간"
 };

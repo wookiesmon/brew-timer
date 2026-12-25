@@ -27,7 +27,7 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
 const numOrNull = v => (typeof v==="number" && isFinite(v)) ? v : null;
@@ -52,7 +52,7 @@ function normalize(d){
   const days = {};
   for (const [k,v] of Object.entries(obj(o.days))) if (KEY_RE.test(k)) {
     const c = obj(v).checkin, done = {};
-    for (const [h,x] of Object.entries(obj(obj(v).done))) if (x===true) done[h] = true;
+    for (const [h,x] of Object.entries(obj(obj(v).done))) if (x===true || x===0.5) done[h] = x; // 0.5 = the 2-minute version
     const hl = cleanHealth(obj(v).health);
     days[k] = {done, health: hl, brief: obj(v).brief===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
   }
@@ -65,6 +65,7 @@ function normalize(d){
   o.breath = (Array.isArray(o.breath) ? o.breath : []).filter(x => x && numOrNull(x.t)!=null && numOrNull(x.s)!=null)
     .map(x => ({t:x.t, s:x.s, p:String(x.p||""), pre:rating(x.pre), post:rating(x.post), tag:TAG_LIST.includes(x.tag) ? x.tag : null}));
   s.lastSync = numOrNull(s.lastSync);
+  if (!KEY_RE.test(s.easyUntil)) s.easyUntil = null; if (!KEY_RE.test(s.gapAck)) s.gapAck = null;
   const seen = new Set();
   o.stack = (Array.isArray(o.stack) ? o.stack : []).map(obj).filter(x => typeof x.id==="string" && /^[a-z0-9_]{1,40}$/.test(x.id) && !seen.has(x.id) && seen.add(x.id))
     .map(x => ({id:x.id, name: x.id.startsWith("custom_") ? String(x.name||"").slice(0,60) : "", dose:numOrNull(x.dose), unit:oneOf(x.unit, UNITS, "mg"), slot:oneOf(x.slot, ["morning","midday","evening","night"], "morning")}));
@@ -251,13 +252,14 @@ const phaseOf = w => PHASES.find(p=>w>=p.weeks[0]&&w<=p.weeks[1]);
 /* ---------- score ---------- */
 function scoreFor(k){
   const d = S.days[k]; const hs = habits(k);
-  const done = hs.filter(h => d && d.done[h.id]).length;
+  const val = h => !d ? 0 : d.done[h.id]===true ? 1 : d.done[h.id]===0.5 ? (easyDay(k) ? 1 : 0.5) : 0;
+  const done = hs.reduce((a,h) => a + val(h), 0);
   const habitPct = hs.length ? done/hs.length : 0;
   const c = d && d.checkin;
   let feel = null;
   if (c){ const parts=[(10-c.stress)/9]; if(c.energy) parts.push((c.energy-1)/4); if(c.mood) parts.push((c.mood-1)/4); if(c.sleep) parts.push(Math.min(1,Math.max(0,(c.sleep-5)/2.5))); feel = parts.reduce((a,b)=>a+b,0)/parts.length; }
   const score = feel==null ? Math.round(habitPct*100*0.6) : Math.round(habitPct*60 + feel*40);
-  const cat = ids => { const sub=hs.filter(h=>ids.includes(h.id)); return sub.length ? sub.filter(h=>d&&d.done[h.id]).length/sub.length : 0; };
+  const cat = ids => { const sub=hs.filter(h=>ids.includes(h.id)); return sub.length ? sub.reduce((a,h)=>a+val(h),0)/sub.length : 0; };
   return {score, habitPct, feel,
     sleep: cat(["wake","light","dim","bed","caf","s_mg","s_gly"]),
     move: cat(["walk_l","walk_d","steps","train","act"]),
@@ -266,6 +268,34 @@ function scoreFor(k){
 function miniRing(p,label){ const c=2*Math.PI*13; return `<div class="mini"><svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="var(--primary-soft)" stroke-width="5"/><circle cx="17" cy="17" r="13" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><span><b>${label}</b> <span class="muted">${Math.round(p*100)}%</span></span></div>`; }
 
 /* ---------- TODAY ---------- */
+// The 2-minute version of each habit (Tiny Habits): it counts half, or in full during easy days.
+const TINY = {wake:"h_wake_tiny", light:"h_light_tiny", breath_am:"h_breath_tiny", pbreak:"h_pbreak_tiny", lunch:"h_lunch_tiny", walk_l:"h_walk_l_tiny",
+  steps:"h_steps_tiny", train:"h_train_tiny", dinner:"h_dinner_tiny", walk_d:"h_walk_d_tiny", dim:"h_dim_tiny", journal:"h_journal_tiny", bed:"h_bed_tiny"};
+const easyDay = k => !!S.settings.easyUntil && k <= S.settings.easyUntil;
+// Gentle catch-up: days in a row with nothing logged just before today. Never framed as a lost streak.
+function gapDays(k){
+  let n = 0;
+  for (let i=1; i<=30; i++){
+    const kk = keyOf(addDays(parseKey(k), -i)); if (dayNum(kk) < 1) break;
+    const d = S.days[kk]; if (d && (Object.keys(d.done).length || d.checkin)) break;
+    n++;
+  }
+  return n;
+}
+function backHTML(k){
+  const dn = dayNum(k), n = gapDays(k);
+  const easy = easyDay(k) ? `<div class="card soft small">${esc(t("back_easy"))}</div>` : "";
+  if (n < 2 || dn <= 2 || dn > 84 || S.settings.gapAck === k) return easy;
+  return `<div class="card soft"><b>${t("back_title")}</b><p class="small" style="margin:6px 0 10px">${esc(t("back_body",{n}))}</p>
+    <button class="btn block" data-back="resume">${t("back_resume")}</button>
+    <button class="btn ghost block" data-back="pause" style="margin-top:8px">${esc(t("back_pause",{n}))}</button></div>`;
+}
+function welcomeBack(mode){
+  const k = todayKey(), n = gapDays(k);
+  if (mode==="pause") S.settings.start = keyOf(addDays(parseKey(S.settings.start), n));
+  S.settings.gapAck = k; S.settings.easyUntil = keyOf(addDays(parseKey(k), 2));
+  save(); renderToday(); toast(mode==="pause" ? t("toast_paused",{d:dayNum(k)}) : t("toast_resumed"));
+}
 // Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
 // Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
 function briefHTML(k){
@@ -293,6 +323,7 @@ function renderToday(){
   $("#weekChip").textContent = dn<1 ? (dn===0 ? t("starts_tomorrow") : t("starts_in",{n:1-dn})) : dn>84 ? t("program_done") : t("week_chip",{w,d:dn});
   $("#dateLine").textContent = fmtDate(k,{weekday:"long",month:"long",day:"numeric"});
   $("#segbar").innerHTML = Array.from({length:12},(_,i)=>`<i class="${i+1<w?"done":i+1===w?"now":""}"></i>`).join("");
+  $("#backCard").innerHTML = backHTML(k);
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
@@ -316,7 +347,8 @@ function renderToday(){
     const list = hs.filter(h=>h.slot===id), n = list.filter(h=>d.done[h.id]).length;
     if (!list.length) return "";
     return `<div class="slot"><div class="slot-h"><span class="eyebrow">${t("slot_head",{name:t("slot_"+id),n,total:list.length})}</span>${id===cur?`<span class="chip sand">${t("now")}</span>`:""}</div>`+
-      list.map(h=>`<button class="habit${d.done[h.id]?" done":""}" data-h="${h.id}" aria-pressed="${!!d.done[h.id]}"><span class="box"></span><span class="t"><span class="l">${esc(h.label)}${h.supp?`<span class="tag">${t("tier_tag",{n:h.tier})}</span>`:""}${h.mine?`<span class="tag mine">${t("stack_mine")}</span>`:""}</span>${h.sub?`<div class="s">${esc(h.sub)}</div>`:""}</span></button>`).join("")+`</div>`;
+      list.map(h=>{ const v = d.done[h.id], half = v===0.5, tiny = TINY[h.id];
+        return `<div class="hrow"><button class="habit${v===true?" done":half?" half":""}" data-h="${h.id}" aria-pressed="${v===true?"true":half?"mixed":"false"}"><span class="box"></span><span class="t"><span class="l">${esc(h.label)}${h.supp?`<span class="tag">${t("tier_tag",{n:h.tier})}</span>`:""}${h.mine?`<span class="tag mine">${t("stack_mine")}</span>`:""}${half?`<span class="tag">${t("tiny_tag")}</span>`:""}</span>${half ? `<div class="s">${esc(t(tiny))}</div>` : h.sub?`<div class="s">${esc(h.sub)}</div>`:""}</span></button>${tiny && v!==true ? `<button class="tiny" data-tiny="${h.id}" aria-pressed="${half}" aria-label="${esc(t("tiny_aria",{t:t(tiny)}))}">${t("tiny_chip")}</button>` : ""}</div>`; }).join("")+`</div>`;
   }).join("");
   const ci_ = SLOTS.indexOf(cur);
   const next = hs.filter(h=>!d.done[h.id]).sort((a,b)=>((SLOTS.indexOf(a.slot)-ci_+4)%4)-((SLOTS.indexOf(b.slot)-ci_+4)%4))[0];
@@ -324,7 +356,9 @@ function renderToday(){
   else $("#nextCard").style.display="none";
 }
 document.addEventListener("click", e => {
-  const hb = e.target.closest(".habit"); if (hb){ const d=day(todayKey()), id=hb.dataset.h; d.done[id]=!d.done[id]; haptic(d.done[id] ? 12 : 6); save(); renderToday(); const again=document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
+  const hb = e.target.closest(".habit"); if (hb){ const d=day(todayKey()), id=hb.dataset.h; if (d.done[id]===true) delete d.done[id]; else d.done[id]=true; haptic(d.done[id] ? 12 : 6); save(); renderToday(); const again=document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
+  const tb = e.target.closest("[data-tiny]"); if (tb){ const d=day(todayKey()), id=tb.dataset.tiny; if (d.done[id]===0.5) delete d.done[id]; else d.done[id]=0.5; haptic(8); save(); renderToday(); const again=document.querySelector(`[data-tiny="${id}"]`)||document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
+  const bk = e.target.closest("[data-back]"); if (bk) return welcomeBack(bk.dataset.back);
   const go = e.target.closest("[data-go]"); if (go){ if(go.id==="nextBtn"&&!go.dataset.go){ day(todayKey()).done[go.dataset.h]=true; save(); renderToday(); toast(t("toast_one_more")); return; } if(go.dataset.go){ show(go.dataset.go); if(go.dataset.mode) setMode(go.dataset.mode); } }
 });
 

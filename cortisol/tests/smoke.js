@@ -112,6 +112,28 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("no console errors", errs.length === 0, errs.slice(0, 3).join(" / "));
     await ctx.close();
 
+    // 10. Gentle catch-up after 3 missed days, then a 2-minute habit during easy days
+    const gctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const g = await gctx.newPage();
+    const noon = new Date(); noon.setHours(13, 0, 0, 0); await g.clock.install({ time: noon });
+    const start = new Date(noon); start.setDate(start.getDate() - 10);
+    const days = {}; for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(d.getDate() + i); days[ymd(d)] = { done: { wake: true }, checkin: null }; }
+    await g.addInitScript(([st, days]) => { if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: st, lang: "en" }, days, weekly: {}, pss: {}, breath: [], stack: [] })); }, [ymd(start), days]);
+    await g.goto(URL);
+    const back = await g.textContent("#backCard");
+    check("welcome-back card after 3 missed days", back.includes("3 days"), back.slice(0, 60));
+    check("no lost-streak wording", !/streak|missed|failed/i.test(back));
+    await g.click("[data-back=pause]");
+    check("pausing shifts the program clock", await g.evaluate(() => dayNum(todayKey()) === 8));
+    check("easy days banner shows", (await g.textContent("#backCard")).includes("Easy days"));
+    const first = await g.getAttribute("[data-tiny] >> nth=0", "data-tiny");
+    const s0 = Number(await g.textContent("#score"));
+    await g.click("[data-tiny] >> nth=0");
+    const st = await g.evaluate((id) => ({ v: JSON.parse(localStorage.getItem("ebb.v1")).days[todayKey()].done[id], pressed: document.querySelector(`.habit[data-h="${id}"]`).getAttribute("aria-pressed") }), first);
+    check("2-minute version saves as half and shows mixed state", st.v === 0.5 && st.pressed === "mixed");
+    check("2-minute version raises the score", Number(await g.textContent("#score")) > s0);
+    await gctx.close();
+
     // 9. Morning briefing at 9:15 after a short night, then hidden for the day
     const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
     const m = await mctx.newPage();

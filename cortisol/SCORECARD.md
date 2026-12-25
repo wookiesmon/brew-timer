@@ -1,0 +1,59 @@
+# Ebb scorecard: the gap to 1 million downloads
+
+A living benchmark. The Living Bot re-reads this file at the start of every run, re-scores **only the areas on today's rotation**, updates "Ebb today", the score and the next fix, and appends a line to the log at the bottom. Full analysis and sources: [`research/08-million-download-gap.md`](research/08-million-download-gap.md).
+
+**Scale:** 1 = missing or far behind · 2 = basic · 3 = on par with a typical indie app · 4 = on par with 1M+ apps · 5 = a reason people pick Ebb over them.
+**BUILD-NOW** = offline, no network, vanilla JS, no new dependencies (the bot may build it). **OWNER** = needs money, accounts, a store, a backend or a legal sign-off (goes to BACKLOG → Gated).
+
+*Baseline scored 2026-12-24 against v4.*
+
+## Scores
+
+| Area | What 1M+ apps do | Ebb today | Score | Biggest gap | Next concrete fix |
+|---|---|---|---|---|---|
+| **Distribution** | Store listings are the default discovery path: Finch (~600K downloads/month, est.), Calm, Headspace, Bevel and Gentler Streak all live in both stores, with Editors' Choice and awards driving spikes. Noom localized its store listing into 11 languages. | Web only, at `wookiesmon.github.io/brew-timer/cortisol/`: a sub-path of a timer repo, on a shared origin. No store listing, no landing page, no Open Graph tags; manifest has no screenshots, description, categories or shortcuts. | **1** | Not findable in any store; the URL is not brandable; TWA verification needs `/.well-known/assetlinks.json` at the domain root, which this URL can't serve. | BUILD-NOW: make the manifest store-ready (description, categories, screenshots, shortcuts, `lang`, `dir`) and add OG/Twitter meta. OWNER: custom domain, then a Play Store TWA. |
+| **Activation / onboarding** | Noom runs a long (77–113 screen) personalization quiz that ends in a predicted goal date; Finch hands you a pet in minute one; Calm says "press play" on day one. All give a first win before any ask. | 7-step wizard with no signup (language, age/sex, schedule, activity, wearable, safety, personal summary), then the Today tab. A good, personal summary. | **3** | No guided first win: onboarding ends on a summary, not on doing something. No "your first result" moment on day 1. | BUILD-NOW: end onboarding with "Your first 60-second reset" (reuses SOS), then fill the first ring segment and show the day-1 plan in three lines. |
+| **Retention / habit loop** | Finch D1/D7 ≈ 54%/37% (est.), driven by home-screen widgets and a forgiving pet. Duolingo's Streak Wager added +14% D7, and freezes lifted daily actives. Gentler Streak counts rest days. Category median D1/D7/D30 ≈ 25%/10%/5%. | Time-of-day habit slots, Calm Score ring, morning briefing, SOS reset, insights, two-minute habit versions, and gentle catch-up after 2+ missed days (shipped 2026-12-24). No reminders of any kind, no recap, no milestones. | **2** | Nothing brings the user back once they close the tab. | BUILD-NOW: `.ics` calendar reminders (BACKLOG calendar item), then the weekly story recap. |
+| **Core value / features** | One score + one plan (Bevel, Oura Today), stress → action (Welltory, How We Feel), honest free tiers. | 12-week program timed to the user's day, check-ins, PSS-10, breathing presets, insights, 79-item supplement catalog with safety checks, Apple Health via Shortcut, SOS reset, two-minute habits. | **4** | No readiness word or sleep-debt estimate; plan can't be edited. | BUILD-NOW: sleep debt + Recovery Reserve, then edit/skip habits. |
+| **UI polish & speed** | Native-feel motion, instant launch, widgets and lock-screen surfaces (Finch, Strava), calm design (Smashing 2026). | Brew-timer craft: press feedback, view transitions, drawn icons, light/dark. ~220 KB uncompressed, offline worker. But fonts load from Google's CDN (render-blocking, a third-party request). | **3** | Third-party font request slows first paint and contradicts "nothing leaves your phone"; no performance budget in the smoke test. | BUILD-NOW: self-host subset Fraunces + Inter as WOFF2 (add to `SHELL`), drop the Google preconnects, add a size budget check to `tests/smoke.js`. |
+| **Accessibility** | How We Feel ships reduce-motion and haptics-off; Apple Design Award winners (Gentler Streak) are VoiceOver-clean. The EU Accessibility Act (June 2025) points to EN 301 549 / WCAG 2.1 AA. | 44 px targets, focus kept after re-renders, `prefers-reduced-motion`, `aria-live` breathing cue, `lang` set per language. | **3** | No in-app reduce-motion / haptics-off / larger-text settings; no automated a11y check; charts have no text alternative. | BUILD-NOW: Settings toggles for reduce motion and haptics; `aria-label` summaries on sparklines ("Stress down 1.2 over 4 weeks"). |
+| **Growth / virality** | Strava Year in Sport collectible cards; Calm shares a session with a 30-day guest pass after "Nice work!"; Headspace found incentive-free referrals work best. | No share action anywhere. | **1** | Zero loops: no share card, no invite, no challenge link. The founder's filmed 84-day challenge has no in-app asset. | BUILD-NOW: "My 12 weeks" canvas share card (BACKLOG #7, waist off by default) offered after a reset, at days 7/28/56/84, via `navigator.share`. |
+| **Ratings & trust** | Rating prompts after a success moment (Apple shows at most 3 per year; Play has a hidden quota). Privacy labels; Bevel, Oura and WHOOP show clinicians or advisors. | Honest wellness-only copy, evidence grades, safety screen, no ads, no account. No privacy page, no "who made this / reviewed by", no feedback channel, no rating flow. | **2** | Nothing a store reviewer or skeptical user can point to: no privacy policy URL (required by both stores), no expert badge. | BUILD-NOW: a static `privacy.html` + "About and evidence" sheet (data stays on device, no analytics, sources); a day-7 "How's Ebb going?" sheet that routes happy users to share/rate and unhappy users to a feedback email. OWNER: medical reviewer badge. |
+| **Content & localization** | Noom: 5 app languages, 11 listing languages, +480% Japan revenue. Localization studies report ~2× downloads per localized country. Calm/Headspace drip new content weekly. | EN + KO, fully localized including catalog and sync. Spanish queued (BACKLOG #1). Program content is fixed; no weekly drip. | **3** | One market language (US) live; no fresh content after week 12. | BUILD-NOW: Spanish (`i18n/es.js`), then a "tip of the day" pool tied to the program week. |
+| **Monetization readiness** | Free core + paid depth, web checkout to avoid store fees; RevenueCat/Adapty paywalls; H&F paywall conversion ~3–7%. | Everything free; no license key, no analytics, no payments. Plan exists in `BUSINESS_PLAN.md`. | **1** | Not needed for downloads, but needed to fund store fees and a medical reviewer. | OWNER: approve license-key Plus tier and privacy-safe analytics. Bot keeps the free core intact. |
+
+**Total: 23 / 50.** Biggest levers for downloads: Distribution (1), Growth (1). Biggest lever for retention: Retention (2).
+
+## Rotation
+
+The bot runs every other day; on each run it reviews the areas for that weekday (local date), re-scores them, and picks its 1–2 build items from those areas first (after test failures and user feedback, per `LIVING_BOT.md`).
+
+| Day | Areas reviewed | Typical questions |
+|---|---|---|
+| **Mon** | Activation / onboarding | Can a new user get a first win in under 2 minutes? How many taps from first open to first logged action? |
+| **Tue** | Retention / habit loop | What brings a user back tomorrow, on day 7, on day 30? Is anything punishing a missed day? |
+| **Wed** | Core value / features | Does every score lead to an action? What would a Bevel/Welltory user miss? |
+| **Thu** | UI polish & speed · Accessibility | Bytes shipped, first paint, third-party requests, 390 px light/dark screenshots, VoiceOver labels, reduce-motion. |
+| **Fri** | Growth / virality · SEO | Is there a shareable moment this week? Meta tags, landing copy, keywords from `business/04-growth-roadmap.md` §1.5. |
+| **Sat** | Content & localization · Safety | String coverage per language, new-language readiness, safety watch on catalog items, wording rules. |
+| **Sun** | Distribution · Store readiness · Ratings & trust | Manifest/PWABuilder readiness, privacy page, store screenshots and copy, rating/feedback flow, owner-decision status. |
+
+## North-star metrics
+
+Ebb has **no analytics** (gated in BACKLOG). Until the owner approves privacy-safe analytics, use the proxies below. None of them send health data anywhere.
+
+| Metric | Definition | Category benchmark | Ebb target (90 days after store launch) | Privacy-safe proxy today |
+|---|---|---|---|---|
+| **Activation** | % of first opens that finish onboarding **and** log one action (check-in, reset, habit) within 24 h | No public H&F median; strong apps report 40–60% | **≥ 50%** | Anonymous cookieless page counter on the landing page (owner) vs. Play Console installs; in-app, an on-device "first action" flag the user can see in Settings ("Your stats") |
+| **D1 retention** | % of activated users active on day 1 | Median ~25%; strong 35–45%; Finch ~54% (est.) | **≥ 40%** | Play Console / App Store Connect retention (no SDK needed, aggregate) once in stores |
+| **D7 retention** | Active on day 7 (±1) | Median ~10%; strong 15–22%; Finch ~37% (est.) | **≥ 22%** | Same store consoles; voluntary opt-in "send anonymous weekly ping" only after analytics is approved |
+| **D30 retention** | Active on day 30 (±2) | Median 3–8% depending on source; strong 8–12% | **≥ 12%** (also the gate for a native iOS build) | Store consoles; cohort members' self-reports in Kakao/Discord |
+| **Weekly active loggers** (north star) | Users logging ≥ 3 days in a week | n/a | **≥ 30% of monthly actives** | Store "monthly active" vs. founder's cohort spot checks; in-app the user sees their own "days logged this week" |
+| **12-week completion** | % of activated users who log the day-84 checkpoint | Most programs < 10% | **≥ 6% of all users, ≥ 40% of cohort members** | Count of public share cards / "I finished" posts using the challenge hashtag; cohort roll calls |
+| **Store rating** | Average rating, both stores | Finch 4.9, Calm/Headspace ~4.8, Bevel ~4.8 | **≥ 4.7 with ≥ 500 ratings** by month 3 | Pre-store: feedback-email ratio of happy vs. unhappy replies from the day-7 sheet |
+
+Rule for the bot: never add a tracking SDK, beacon or network call to reach these numbers. Proxies must be either aggregate store-console data, voluntary user actions (sharing, email), or on-device stats the user can see.
+
+## Log
+
+- 2026-12-24: Baseline (23/50). Top fixes queued: store-ready manifest + meta, first-win onboarding finish, catch-up + `.ics` reminders, share card, self-hosted fonts, privacy page. Owner decisions: custom domain + Play TWA, App Store wrap, analytics.
