@@ -3,7 +3,7 @@
 The Living Bot takes items from the top of **Next** (see `LIVING_BOT.md`). The owner can reorder this list, add items, or mark a gated item `[approved]`.
 
 ## Next
-1. **Share card + "reset with me" / 84-day challenge links** (scorecard: Growth 1/5). A canvas PNG of the week or the 12 weeks (waist change off by default), shared via `navigator.share` with a fallback download, plus `#sos` and `#challenge` links that open Ebb ready to go. This is the main growth loop and gives the founder's videos an asset.
+1. **Reset-with-me and challenge links** (scorecard: Growth 2/5). `#sos` and `#challenge` deep links with a Share button after a reset; offer the "Share my week" card at days 7/28/56/84.
 2. **Store-readiness pack** (scorecard: Distribution 1/5, Trust 2/5). Manifest `description`, `categories`, `screenshots` and `shortcuts` (Stressed-now, Check-in); Open Graph and Twitter preview tags; `privacy.html` ("no data collected", true once fonts are self-hosted); an About & evidence sheet linking the research.
 3. **Calendar reminders (.ics)** (scorecard: Retention 2/5). Download the day's key times as calendar alarms that fire offline. This is the only kind of reminder an iPhone web app can schedule.
 4. **Onboarding that ends in a first win** (scorecard: Activation 3/5). The last onboarding step runs a guided 60-second reset, then shows an honest outcome line and an optional waist measurement, then an install hint (Add to Home Screen).
@@ -35,6 +35,7 @@ The Living Bot takes items from the top of **Next** (see `LIVING_BOT.md`). The o
 - Lab-test affiliate links at checkpoints, disclosed next to each link.
 
 ## Done
+- v6: 30-second daily lesson (28 lessons, EN/KO) and a "Share my week" canvas card (local PNG, waist change off by default); ashwagandha note updated with the 2026 UK/German regulator advice.
 - v5: two-minute habits (a "2 min" chip on each habit; counts half, or fully on easy days) and gentle catch-up (welcome-back after 2+ empty days: resume, or pause the program clock; then three easy days; no lost-streak wording).
 - v4 (first evolution cycle): brew-timer UI craft (press feedback, view transitions, fewer borders with real elevation, haptics, score flash, drawn icons); code split into index.html / app.css / app.js; `tests/smoke.js` end-to-end test; "Stressed right now?" 1-minute reset with before/after tension and trigger tag; morning briefing card.
 - v3: My supplements (79-item catalog in EN/KO with daily upper limits, safety-flag clashes, pairwise interactions, lab-test warnings, skip flags, program overlap) and Apple Health sync via a one-time Shortcut (clipboard or #sync link).

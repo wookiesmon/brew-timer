@@ -54,7 +54,7 @@ function normalize(d){
     const c = obj(v).checkin, done = {};
     for (const [h,x] of Object.entries(obj(obj(v).done))) if (x===true || x===0.5) done[h] = x; // 0.5 = the 2-minute version
     const hl = cleanHealth(obj(v).health);
-    days[k] = {done, health: hl, brief: obj(v).brief===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
+    days[k] = {done, health: hl, brief: obj(v).brief===true, lesson: obj(v).lesson===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
   }
   o.days = days;
   const weekly = {};
@@ -296,6 +296,17 @@ function welcomeBack(mode){
   S.settings.gapAck = k; S.settings.easyUntil = keyOf(addDays(parseKey(k), 2));
   save(); renderToday(); toast(mode==="pause" ? t("toast_paused",{d:dayNum(k)}) : t("toast_resumed"));
 }
+// A 30-second lesson a day (28 lessons, repeated through the 12 weeks): the "why" behind the habits.
+const LESSONS = 28;
+const lessonNo = k => ((Math.max(1, dayNum(k)) - 1) % LESSONS) + 1;
+function lessonHTML(k){
+  const n = lessonNo(k), d = day(k);
+  if (d.lesson) return `<p class="small muted" style="margin:10px 4px">${ICON.info}${esc(t("lesson_read",{t:t("les"+n+"_t")}))}</p>`;
+  return `<div class="card"><div class="eyebrow">${t("lesson_eyebrow")}</div><h3 style="margin:6px 0">${esc(t("les"+n+"_t"))}</h3>
+    <p class="small" style="margin:4px 0">${esc(t("les"+n+"_b"))}</p>
+    <p class="small" style="margin:6px 0 10px"><b>${t("lesson_try")}</b> ${esc(t("les"+n+"_d"))}</p>
+    <button class="btn ghost" data-lesson="1">${t("lesson_done")}</button></div>`;
+}
 // Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
 // Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
 function briefHTML(k){
@@ -324,6 +335,7 @@ function renderToday(){
   $("#dateLine").textContent = fmtDate(k,{weekday:"long",month:"long",day:"numeric"});
   $("#segbar").innerHTML = Array.from({length:12},(_,i)=>`<i class="${i+1<w?"done":i+1===w?"now":""}"></i>`).join("");
   $("#backCard").innerHTML = backHTML(k);
+  $("#lessonCard").innerHTML = lessonHTML(k);
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
@@ -359,6 +371,7 @@ document.addEventListener("click", e => {
   const hb = e.target.closest(".habit"); if (hb){ const d=day(todayKey()), id=hb.dataset.h; if (d.done[id]===true) delete d.done[id]; else d.done[id]=true; haptic(d.done[id] ? 12 : 6); save(); renderToday(); const again=document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const tb = e.target.closest("[data-tiny]"); if (tb){ const d=day(todayKey()), id=tb.dataset.tiny; if (d.done[id]===0.5) delete d.done[id]; else d.done[id]=0.5; haptic(8); save(); renderToday(); const again=document.querySelector(`[data-tiny="${id}"]`)||document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const bk = e.target.closest("[data-back]"); if (bk) return welcomeBack(bk.dataset.back);
+  if (e.target.closest("[data-lesson]")){ day(todayKey()).lesson = true; save(); renderToday(); return; }
   const go = e.target.closest("[data-go]"); if (go){ if(go.id==="nextBtn"&&!go.dataset.go){ day(todayKey()).done[go.dataset.h]=true; save(); renderToday(); toast(t("toast_one_more")); return; } if(go.dataset.go){ show(go.dataset.go); if(go.dataset.mode) setMode(go.dataset.mode); } }
 });
 
@@ -513,6 +526,56 @@ function spark(title, pts, unit, lowerBetter){
 }
 // HRV/RHR come from weekly entries and daily syncs; a weekly entry wins on the same date.
 function healthSeries(f){ const m = {}; for (const [k,d] of Object.entries(S.days)) if (d.health && d.health[f]!=null) m[k]=d.health[f]; for (const [k,w] of Object.entries(S.weekly)) if (w[f]!=null) m[k]=w[f]; return Object.keys(m).sort().map(k=>[k,m[k]]); }
+/* ---------- share card ---------- */
+// Last 7 app days: days with any activity, average Calm Score, resets, share of the plan done, waist change.
+function weekStats(){
+  const k = todayKey(), keys = Array.from({length:7}, (_,i) => keyOf(addDays(parseKey(k), -i)));
+  const active = keys.filter(kk => { const d = S.days[kk]; return d && (Object.keys(d.done).length || d.checkin); });
+  const since = parseKey(keys[6]).getTime();
+  const resets = S.breath.filter(b => b.t >= since).length;
+  const scores = active.map(kk => scoreFor(kk)), pct = scores.length ? Math.round(avg(scores.map(s=>s.habitPct))*100) : 0;
+  const wcm = series(m=>m.waist, S.weekly), waist = wcm.length>=2 ? wcm[0][1]-last(wcm)[1] : null;
+  return {days:active.length, score: scores.length ? Math.round(avg(scores.map(s=>s.score))) : 0, resets, pct, waist};
+}
+// Draw the card on a canvas: no network, nothing uploaded.
+function drawShare(withWaist){
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), st = weekStats(), serif = '600 {s}px Fraunces, Georgia, serif', sans = '500 {s}px Inter, system-ui, sans-serif';
+  const font = (f, s) => f.replace("{s}", s);
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#3F6B52"); bg.addColorStop(1, "#24402F");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(247,244,238,.18)"; g.lineWidth = 26; g.lineCap = "round";
+  for (const y of [1060, 1140]) { g.beginPath(); for (let x = -40; x <= W+40; x += 10) { const yy = y + Math.sin(x/90)*28; x<=-40 ? g.moveTo(x,yy) : g.lineTo(x,yy); } g.stroke(); }
+  g.fillStyle = "#F7F4EE"; g.font = font(sans, 40); g.fillText(t("app_name"), 96, 140);
+  g.font = font(serif, 104); g.fillText(t("share_title"), 96, 300);
+  const L = imperial() ? {u:t("u_in"), f:2.54} : {u:t("u_cm"), f:1};
+  const rows = [t("share_days",{n:st.days}), t("share_score",{n:st.score}), t("share_habits",{n:st.pct}), (st.resets===1 ? t("share_reset1") : t("share_resets",{n:st.resets}))];
+  if (withWaist && st.waist > 0) rows.push(t("share_waist",{v: (Math.round(st.waist/L.f*10)/10)+" "+L.u}));
+  g.font = font(sans, 50);
+  rows.forEach((r, i) => { const y = 440 + i*120; g.fillStyle = "rgba(247,244,238,.16)"; g.beginPath(); if (g.roundRect) g.roundRect(96, y-72, W-192, 100, 28); else g.rect(96, y-72, W-192, 100); g.fill(); g.fillStyle = "#F7F4EE"; g.fillText(r, 136, y); });
+  g.font = font(sans, 34); g.fillStyle = "rgba(247,244,238,.85)"; g.fillText(t("share_foot"), 96, H-110);
+  return c;
+}
+let shareBlob = null;
+function openShare(){
+  const c = drawShare($("#shWaist").checked);
+  $("#shImg").src = c.toDataURL("image/png"); $("#shImg").alt = t("share_title");
+  c.toBlob(b => { shareBlob = b; }, "image/png");
+  $("#shareSheet").classList.add("on");
+}
+$("#shareWeek").onclick = () => openShare();
+$("#shWaist").onchange = () => openShare();
+$("#shClose").onclick = () => $("#shareSheet").classList.remove("on");
+$("#shShare").onclick = async () => {
+  try {
+    const file = new File([shareBlob], "my-week.png", {type:"image/png"});
+    if (!navigator.canShare || !navigator.canShare({files:[file]})) throw 0;
+    await navigator.share({files:[file], title:t("share_title"), url: location.origin + location.pathname});
+  } catch(e){ if (!e || e.name !== "AbortError") toast(t("share_fail")); }
+};
+$("#shSave").onclick = () => { const a = document.createElement("a"); a.href = $("#shImg").src; a.download = "my-week.png"; a.click(); };
+document.addEventListener("keydown", e => { if (e.key==="Escape") $("#shareSheet").classList.remove("on"); });
+
 function renderProgress(){
   const L=LEN(), W=WT();
   const waist = series(m=>toDisp(m.waist,L), S.weekly), weight = series(m=>toDisp(m.weight,W), S.weekly), hrv = healthSeries("hrv"), rhr = healthSeries("rhr");

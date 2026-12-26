@@ -94,6 +94,20 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     const sess = await p.evaluate(() => JSON.parse(localStorage.getItem("ebb.v1")).breath.slice(-1)[0]);
     check("reset saves tension 7 → 3 and the trigger", sess.pre === 7 && sess.post === 3 && sess.tag === "Work");
 
+    // 5c. Daily lesson: shown on Today, then collapses once read
+    await p.click("nav [data-tab=today]");
+    await p.waitForFunction(() => document.querySelector("#v-today").classList.contains("on"));
+    check("daily lesson card shows", (await p.textContent("#lessonCard")).includes("30-second lesson"));
+    await p.click("[data-lesson]");
+    check("lesson collapses after Got it", (await p.textContent("#lessonCard")).includes("Lesson read"));
+
+    // 5d. Share my week: a PNG drawn locally, waist change off by default
+    await p.click("nav [data-tab=progress]"); await p.click("#shareWeek");
+    const shot = await p.evaluate(() => ({ src: document.querySelector("#shImg").src.slice(0, 22), waist: document.querySelector("#shWaist").checked, days: weekStats().days }));
+    check("share card renders a PNG with this week's stats", shot.src === "data:image/png;base64," && shot.days >= 1, JSON.stringify(shot));
+    check("waist change is off by default", shot.waist === false);
+    await p.click("#shClose");
+
     // 6. Every tab renders in Korean
     await p.click("nav [data-tab=plan]"); await p.selectOption("#setLang", "ko");
     for (const tab of ["today", "checkin", "breathe", "progress", "plan"]) await p.click(`nav [data-tab=${tab}]`);
