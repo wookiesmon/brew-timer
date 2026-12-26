@@ -29,7 +29,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
   sc_psyllium: "Psyllium husk",
   sc_psyllium_n: "Soluble fiber for fullness, regularity and cholesterol; evidence is strong. Take with a big glass of water, 2 h away from medicines.",
   sc_ashwagandha: "Ashwagandha",
-  sc_ashwagandha_n: "People take it for stress and sleep; evidence is moderate. Rare liver injury; can raise thyroid hormones. Avoid in pregnancy. Ask your doctor first.",
+  sc_ashwagandha_n: "Taken for stress and sleep; moderate evidence. Rare liver injury; may raise thyroid hormones. UK/German regulators (2026): avoid in pregnancy or liver disease.",
   sc_probiotic: "Probiotic",
   sc_probiotic_n: "People take it for gut and mood support. Effects depend on the exact strain, so evidence is weak overall. Avoid if your immune system is weakened.",
   sc_saffron: "Saffron extract",

@@ -35,6 +35,17 @@
   </div>
 </div>
 
+<!-- Share card -->
+<div class="overlay" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+    <div class="spread"><h2 id="shTitle" data-i18n="share_week"></h2><button class="btn line" id="shClose" data-i18n="close"></button></div>
+    <p class="small muted" data-i18n="share_lead"></p>
+    <img id="shImg" alt="" style="width:100%;border-radius:20px;box-shadow:var(--shadow);display:block">
+    <label class="flag" style="margin-top:12px"><input type="checkbox" id="shWaist"> <span class="small" data-i18n="share_incl_waist"></span></label>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="shShare" data-i18n="share_btn"></button><button class="btn ghost" id="shSave" data-i18n="share_save"></button></div>
+  </div>
+</div>
+
 <!-- PSS-10 overlay -->
 <div class="overlay" id="pss" role="dialog" aria-modal="true" aria-labelledby="pssTitle">
   <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
@@ -88,6 +99,8 @@
     <div class="spread"><div><b data-i18n="measure_title"></b><div class="small" data-i18n="measure_body"></div></div><button class="btn ghost" data-go="checkin" data-mode="weekly" data-i18n="log"></button></div>
   </div>
   <div class="card warn" id="checkpointCard" style="display:none"></div>
+
+  <div id="lessonCard"></div>
 
   <div class="card" id="checkinCard">
     <div class="spread"><div><b data-i18n="checkin_q"></b><div class="small muted" id="checkinSummary"></div></div><button class="btn ghost" data-go="checkin" data-mode="daily" data-i18n="check_in"></button></div>
@@ -152,6 +165,7 @@
 <!-- PROGRESS -->
 <section class="view" id="v-progress" aria-labelledby="tProg">
   <header class="top"><div class="eyebrow" data-i18n="pr_eyebrow"></div><h1 id="tProg" data-i18n="pr_title"></h1></header>
+  <button class="btn block" id="shareWeek" style="margin-top:12px" data-i18n="share_week"></button>
   <div class="grid2" id="sparkGrid" style="margin-top:12px"></div>
   <div class="card"><div class="spread"><h3 id="chWaistTitle"></h3><span class="chip sand" id="whtr"></span></div><svg class="chart" id="chWaist"></svg></div>
   <div class="card"><h3 data-i18n="ch_stress"></h3><svg class="chart" id="chStress"></svg></div>
