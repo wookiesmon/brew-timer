@@ -7,3 +7,4 @@
 - 2026-12-24: v4, first evolution cycle. Brew-timer UI craft; code split into index.html, app.css and app.js; smoke test (19 checks); "Stressed right now?" reset with before/after tension; morning briefing. Living Bot now runs every other day with a trend scan.
 - 2026-12-24: v5. Two-minute habits and gentle catch-up (retention). The Living Bot now runs daily with a million-download scorecard review and a single rolling PR.
 - 2026-12-26: v6, daily run. 30-second daily lesson (28 lessons, EN/KO); "Share my week" card; ashwagandha safety note updated. Smoke test 29/29.
+- 2026-12-27: v7, daily run. Store-readiness pack and privacy page; day-7 "Is Ebb helping?" check; shortcut links that work while the app is open; rest-day briefing fix; melatonin safety update. Smoke test 37/37.

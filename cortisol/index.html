@@ -11,6 +11,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ebb">
 <link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ebb — calm habits, healthier waistline">
+<meta property="og:description" content="A free, private 12-week habit plan for stress recovery and a healthier waistline. No account, no ads, works offline.">
+<meta property="og:image" content="https://wookiesmon.github.io/brew-timer/cortisol/og.jpg">
+<meta property="og:url" content="https://wookiesmon.github.io/brew-timer/cortisol/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -100,6 +106,7 @@
   </div>
   <div class="card warn" id="checkpointCard" style="display:none"></div>
 
+  <div id="helpCard"></div>
   <div id="lessonCard"></div>
 
   <div class="card" id="checkinCard">
@@ -196,6 +203,7 @@
     <div class="grid2" style="margin-top:14px"><button class="btn line" id="exp" data-i18n="export"></button><button class="btn line" id="impBtn" data-i18n="import"></button></div>
     <input type="file" id="imp" accept=".json,application/json" hidden>
     <button class="btn danger block" id="reset" style="margin-top:10px" data-i18n="erase"></button>
+    <p class="small" style="margin:14px 0 0"><a href="privacy.html" style="color:var(--primary-strong)" data-i18n="privacy_link"></a></p>
   </div>
 </section>
 </div>

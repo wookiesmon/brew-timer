@@ -374,6 +374,15 @@
   les28_t: "80%만 지키기", les28_b: "모든 습관을 평생 할 필요는 없어요. 가장 도움이 된 습관을 지키는 것이 결과를 오래 가게 해요.", les28_d: "가장 도움이 된 습관 세 가지를 골라 보세요.",
 
   share_reset1: "호흡 리셋 1회",
+  /* 개인정보 & 도움이 되나요 */
+  privacy_link: "개인정보: 데이터는 이 기기에만 저장돼요",
+  help_q: "지금까지 Ebb가 도움이 되고 있나요?", help_yes: "네, 도움돼요", help_no: "아직은요",
+  help_thanks: "고마워요. 큰 힘이 돼요.", help_share_q: "더 차분한 12주가 필요한 사람이 있나요?", help_share_btn: "Ebb 공유하기",
+  help_share_text: "스트레스와 허리둘레를 위한 무료 12주 습관 플랜, 개인정보도 안전해요.",
+  help_sorry: "솔직하게 말해 줘서 고마워요.", help_fb_q: "무엇이 있으면 Ebb가 더 쓸모 있을까요?", help_fb_btn: "의견 보내기",
+  help_fb_note: "공개 GitHub 페이지가 열려요. 개인적인 건강 정보는 적지 마세요.",
+
+  brief_ready_rest: "준비됨: 가볍게 걸으며 회복하기 좋은 날이에요.",
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "시간"
 };

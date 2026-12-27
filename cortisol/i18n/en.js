@@ -375,6 +375,15 @@
   les28_t: "Keep the 80%", les28_b: "You don't need every habit forever. Keeping the ones that helped most is how results last.", les28_d: "Pick the 3 habits that helped you most.",
 
   share_reset1: "1 breathing reset",
+  /* privacy & "is it helping?" */
+  privacy_link: "Privacy: your data stays on this device",
+  help_q: "Is Ebb helping you so far?", help_yes: "Yes, it is", help_no: "Not yet",
+  help_thanks: "Thank you. That means a lot.", help_share_q: "Know someone who could use a calmer 12 weeks?", help_share_btn: "Share Ebb",
+  help_share_text: "A free, private 12-week habit plan for stress and a healthier waistline.",
+  help_sorry: "Thanks for being honest.", help_fb_q: "What would make Ebb more useful for you?", help_fb_btn: "Send feedback",
+  help_fb_note: "Opens a public GitHub page. Please don't include private health details.",
+
+  brief_ready_rest: "Ready: a good day to recover with an easy walk.",
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

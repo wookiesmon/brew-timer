@@ -125,7 +125,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* sleep and calm */
   sc_melatonin: "Melatonin",
-  sc_melatonin_n: "People take it for sleep timing and jet lag; evidence is moderate. 0.5-1 mg often works. Labels can be inaccurate. Adds to sedatives.",
+  sc_melatonin_n: "For sleep timing and jet lag; moderate evidence. 0.5-1 mg often works; keep use short. A 2026 regulator signal links long-term use to heart failure.",
   sc_rhodiola: "Rhodiola",
   sc_rhodiola_n: "People take it for fatigue and stress; evidence is weak and mixed. Take in the morning. Caution with antidepressants and in bipolar disorder.",
   sc_holy_basil: "Holy basil (tulsi)",

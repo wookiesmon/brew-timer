@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ebb — Privacy</title>
+<meta name="description" content="How Ebb handles your data: it stays on your device. No accounts, no analytics, no ads.">
+<meta name="theme-color" content="#3F6B52">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:#F7F4EE;--ink:#1F2A24;--muted:#5C6B62;--accent:#3F6B52;--card:#FFFDF9;--line:#E2DBCD}
+@media (prefers-color-scheme: dark){:root{--bg:#121915;--ink:#ECE7DD;--muted:#A3B0A7;--accent:#8DBA9C;--card:#1A231E;--line:#2E3D35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font:600 34px/1.1 Georgia,"Times New Roman",serif;margin:0 0 6px}
+h2{font:600 22px/1.2 Georgia,serif;margin:32px 0 8px}
+h3{font-size:17px;margin:20px 0 4px}
+p,li{max-width:68ch}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:16px 0}
+a{color:var(--accent)}
+nav a{margin-right:16px}
+</style>
+</head>
+<body>
+<main>
+<nav class="muted"><a href="./">← Back to Ebb</a><a href="#ko">한국어</a></nav>
+
+<h1>Privacy</h1>
+<p class="muted">Last updated 27 December 2026</p>
+
+<div class="card"><b>In short:</b> everything you enter in Ebb stays on your device. There are no accounts, no analytics, no ads and no trackers, and we never see, sell or share your data.</div>
+
+<h2>What Ebb stores, and where</h2>
+<ul>
+<li><b>Your profile and plan:</b> language, age, sex, height, units, your daily schedule, activity, wearable type and safety-screen answers.</li>
+<li><b>What you log:</b> habits, check-ins (stress, energy, mood, sleep, steps, notes), measurements (waist, weight, HRV, resting heart rate), stress-test scores, breathing sessions and supplements.</li>
+</ul>
+<p>All of it is saved in your browser's local storage on this device only. It is not sent to us or to anyone else. If you clear your browser data or uninstall the app, it is deleted.</p>
+
+<h2>What leaves your device</h2>
+<ul>
+<li><b>Nothing you enter.</b> Ebb has no server that receives your data.</li>
+<li><b>Fonts:</b> the app currently loads its two typefaces from Google Fonts, so when fonts load, Google receives your device's IP address and browser details, as with any website using Google Fonts. We plan to bundle the fonts into the app so that even this request goes away.</li>
+<li><b>Hosting:</b> the app's files are served by GitHub Pages, which, like any web host, receives standard request information (such as your IP address) when you open the app.</li>
+</ul>
+
+<h2>Things only you can trigger</h2>
+<ul>
+<li><b>Export:</b> creates a backup file on your device. Where it goes from there is up to you.</li>
+<li><b>Share my week:</b> draws an image on your device and opens your phone's share sheet. Nothing is uploaded unless you choose an app to share it with.</li>
+<li><b>Apple Health sync:</b> a Shortcut you build copies a few numbers to your clipboard, and Ebb reads them from your clipboard when you tap Sync. The data goes from your phone's Health app to Ebb on the same phone.</li>
+<li><b>Feedback:</b> if you choose to send feedback, it opens a public GitHub page. Anything you write there is public, so don't include health details you want to keep private.</li>
+</ul>
+
+<h2>Health information</h2>
+<p>Ebb is a wellness app, not a medical device. It does not diagnose or treat any condition, and its Calm Score is not a cortisol test. Talk to your doctor before starting supplements or making big changes to diet or exercise.</p>
+
+<h2>Children</h2>
+<p>Ebb is for adults aged 18 and over.</p>
+
+<h2>Changes and contact</h2>
+<p>If this policy changes, we will update this page and the date above. Questions: open an issue at <a href="https://github.com/wookiesmon/brew-timer/issues">github.com/wookiesmon/brew-timer/issues</a>.</p>
+
+<h2 id="ko" lang="ko">개인정보 처리방침 (한국어)</h2>
+<div lang="ko">
+<div class="card"><b>요약:</b> Ebb에 입력한 모든 정보는 내 기기에만 저장돼요. 계정, 분석 도구, 광고, 추적기가 없고, 저희는 데이터를 보지도, 팔지도, 공유하지도 않아요.</div>
+<h3>저장하는 정보와 위치</h3>
+<p>프로필(언어, 나이, 성별, 키, 단위, 하루 일정, 운동, 웨어러블 종류, 안전 확인 답변)과 기록(습관, 체크인, 측정값, 스트레스 검사 점수, 호흡 세션, 영양제)은 이 기기의 브라우저 저장소에만 저장돼요. 브라우저 데이터를 지우거나 앱을 삭제하면 함께 지워져요.</p>
+<h3>기기 밖으로 나가는 것</h3>
+<p>입력한 정보는 전혀 나가지 않아요. 다만 현재 글꼴을 Google Fonts에서 불러오기 때문에, 글꼴을 불러올 때 Google이 기기의 IP 주소와 브라우저 정보를 받아요. 앞으로 글꼴을 앱에 포함해 이 요청도 없앨 예정이에요. 앱 파일은 GitHub Pages에서 제공되며, 다른 웹사이트처럼 앱을 열 때 기본적인 요청 정보(예: IP 주소)를 받아요.</p>
+<h3>직접 실행할 때만</h3>
+<p>내보내기는 기기에 백업 파일을 만들고, '이번 주 공유하기'는 기기에서 이미지를 만든 뒤 공유 창을 열어요. 건강 앱 동기화는 내가 만든 단축어가 클립보드에 숫자를 복사하면 Ebb가 같은 기기에서 읽어요. 피드백을 보내면 공개 GitHub 페이지가 열리니 숨기고 싶은 건강 정보는 적지 마세요.</p>
+<h3>건강 정보</h3>
+<p>Ebb는 웰니스 앱이며 의료기기가 아니에요. 질병을 진단하거나 치료하지 않고, 캄 스코어는 코르티솔 검사가 아니에요. 영양제나 식단·운동의 큰 변화는 의사와 상의하세요. 만 18세 이상을 위한 앱이에요.</p>
+</div>
+</main>
+</body>
+</html>

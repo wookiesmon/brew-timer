@@ -148,6 +148,34 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("2-minute version raises the score", Number(await g.textContent("#score")) > s0);
     await gctx.close();
 
+    // 11. Store readiness: manifest fields, privacy page, shortcuts
+    const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const sp = await sctx.newPage();
+    const man = await (await sp.request.get(URL + "manifest.json")).json();
+    check("manifest is store-ready", !!man.description && man.categories.includes("health") && man.screenshots.length >= 2 && man.shortcuts.length >= 2);
+    const shotsOk = await Promise.all(man.screenshots.map(async (s) => (await sp.request.get(URL + s.src)).ok()));
+    check("manifest screenshots exist", shotsOk.every(Boolean));
+    const priv = await sp.request.get(URL + "privacy.html");
+    check("privacy page is reachable", priv.ok() && (await priv.text()).includes("stays on your device"));
+
+    // 12. Day-7 "Is it helping?" once, then a #checkin shortcut
+    const n2 = new Date(); n2.setHours(13, 0, 0, 0); await sp.clock.install({ time: n2 });
+    const st2 = new Date(n2); st2.setDate(st2.getDate() - 8);
+    const d2 = {}; for (let i = 0; i <= 8; i++) { const d = new Date(st2); d.setDate(d.getDate() + i); d2[ymd(d)] = { done: { wake: true } }; }
+    await sp.addInitScript(([st, d]) => { if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: st, lang: "en", flags: { heart: true } }, days: d, weekly: {}, pss: {}, breath: [], stack: [] })); }, [ymd(st2), d2]);
+    await sp.goto(URL);
+    check("day-7 helping check appears", (await sp.textContent("#helpCard")).includes("helping"));
+    await sp.click("[data-help=no]");
+    check("'Not yet' offers feedback, not a rating", (await sp.textContent("#helpCard")).includes("Send feedback"));
+    await sp.evaluate(() => { S.settings.helpDay = "2000-01-01"; renderToday(); });
+    check("helping check never asks again", (await sp.textContent("#helpCard")).trim() === "");
+    const mel = await sp.evaluate(() => { const c = catItem("melatonin"); return (c.avoid || []).filter((f) => S.settings.flags[f]); });
+    check("melatonin clashes with the heart safety answer", mel.includes("heart"));
+    await sp.goto(URL + "#checkin");
+    const opened = await sp.waitForFunction(() => document.querySelector("#v-checkin").classList.contains("on"), null, { timeout: 3000 }).then(() => true, () => false);
+    check("#checkin shortcut opens the check-in", opened);
+    await sctx.close();
+
     // 9. Morning briefing at 9:15 after a short night, then hidden for the day
     const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
     const m = await mctx.newPage();

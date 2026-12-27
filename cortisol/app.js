@@ -27,7 +27,7 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
 const numOrNull = v => (typeof v==="number" && isFinite(v)) ? v : null;
@@ -66,6 +66,7 @@ function normalize(d){
     .map(x => ({t:x.t, s:x.s, p:String(x.p||""), pre:rating(x.pre), post:rating(x.post), tag:TAG_LIST.includes(x.tag) ? x.tag : null}));
   s.lastSync = numOrNull(s.lastSync);
   if (!KEY_RE.test(s.easyUntil)) s.easyUntil = null; if (!KEY_RE.test(s.gapAck)) s.gapAck = null;
+  s.helpAsk = oneOf(s.helpAsk, ["yes","no"], null); if (!KEY_RE.test(s.helpDay)) s.helpDay = null;
   const seen = new Set();
   o.stack = (Array.isArray(o.stack) ? o.stack : []).map(obj).filter(x => typeof x.id==="string" && /^[a-z0-9_]{1,40}$/.test(x.id) && !seen.has(x.id) && seen.add(x.id))
     .map(x => ({id:x.id, name: x.id.startsWith("custom_") ? String(x.name||"").slice(0,60) : "", dose:numOrNull(x.dose), unit:oneOf(x.unit, UNITS, "mg"), slot:oneOf(x.slot, ["morning","midday","evening","night"], "morning")}));
@@ -296,6 +297,21 @@ function welcomeBack(mode){
   S.settings.gapAck = k; S.settings.easyUntil = keyOf(addDays(parseKey(k), 2));
   save(); renderToday(); toast(mode==="pause" ? t("toast_paused",{d:dayNum(k)}) : t("toast_resumed"));
 }
+// One-time "Is it helping?" check from day 7, after real use (4+ active days). Asked once, never again.
+// "Yes" offers to share the app; "Not yet" offers a feedback page. Both answers are equal; nothing is gated.
+// The follow-up shows only on the day of the answer.
+function helpHTML(k){
+  const s = S.settings, dn = dayNum(k);
+  if (s.helpAsk) {
+    if (s.helpDay !== k) return "";
+    return s.helpAsk === "yes"
+      ? `<div class="card soft"><b>${t("help_thanks")}</b><p class="small" style="margin:6px 0 10px">${t("help_share_q")}</p><button class="btn ghost" data-shareapp="1">${t("help_share_btn")}</button></div>`
+      : `<div class="card soft"><b>${t("help_sorry")}</b><p class="small" style="margin:6px 0 10px">${t("help_fb_q")}</p><a class="btn ghost" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://github.com/wookiesmon/brew-timer/issues/new?title=${encodeURIComponent("Ebb feedback: ")}">${t("help_fb_btn")}</a><p class="small muted" style="margin:8px 0 0">${t("help_fb_note")}</p></div>`;
+  }
+  const active = Object.values(S.days).filter(d => Object.keys(d.done).length || d.checkin).length;
+  if (dn < 7 || dn > 84 || active < 4 || gapDays(k) >= 2) return "";
+  return `<div class="card soft"><b>${t("help_q")}</b><div class="grid2" style="margin-top:10px"><button class="btn" data-help="yes">${t("help_yes")}</button><button class="btn ghost" data-help="no">${t("help_no")}</button></div></div>`;
+}
 // A 30-second lesson a day (28 lessons, repeated through the 12 weeks): the "why" behind the habits.
 const LESSONS = 28;
 const lessonNo = k => ((Math.max(1, dayNum(k)) - 1) % LESSONS) + 1;
@@ -324,7 +340,7 @@ function briefHTML(k){
   const plan = weekPlan(weekOf(k))[parseKey(k).getDay()], work = plan.kind==="rest" ? t("brief_rest") : workoutText(plan, weekOf(k))[0];
   return `<div class="card info"><div class="spread"><b>${t("brief_title")}</b><button class="btn line" data-brief="hide" style="min-height:36px;padding:6px 12px;font-size:13px">${t("brief_hide")}</button></div>
     <p class="small" style="margin:8px 0 4px">${esc(sleep!=null ? t("brief_sleep",{h:fmtNum(sleep),need:fmtNum(need)}) : t("brief_nosleep"))}</p>
-    ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word))}</b></p>`:""}
+    ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word==="brief_ready" && plan.kind==="rest" ? "brief_ready_rest" : word))}</b></p>`:""}
     <p class="small" style="margin:4px 0">${esc(t("brief_times",{caf:T(c.caf),work,bed:T(c.bed)}))}</p>
     <p class="small muted" style="margin:4px 0 0">${esc(t("brief_focus",{focus:t("wk"+weekOf(k))}))}</p></div>`;
 }
@@ -336,6 +352,7 @@ function renderToday(){
   $("#segbar").innerHTML = Array.from({length:12},(_,i)=>`<i class="${i+1<w?"done":i+1===w?"now":""}"></i>`).join("");
   $("#backCard").innerHTML = backHTML(k);
   $("#lessonCard").innerHTML = lessonHTML(k);
+  $("#helpCard").innerHTML = helpHTML(k);
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
@@ -371,6 +388,8 @@ document.addEventListener("click", e => {
   const hb = e.target.closest(".habit"); if (hb){ const d=day(todayKey()), id=hb.dataset.h; if (d.done[id]===true) delete d.done[id]; else d.done[id]=true; haptic(d.done[id] ? 12 : 6); save(); renderToday(); const again=document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const tb = e.target.closest("[data-tiny]"); if (tb){ const d=day(todayKey()), id=tb.dataset.tiny; if (d.done[id]===0.5) delete d.done[id]; else d.done[id]=0.5; haptic(8); save(); renderToday(); const again=document.querySelector(`[data-tiny="${id}"]`)||document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const bk = e.target.closest("[data-back]"); if (bk) return welcomeBack(bk.dataset.back);
+  const hp = e.target.closest("[data-help]"); if (hp){ S.settings.helpAsk = hp.dataset.help; S.settings.helpDay = todayKey(); save(); renderToday(); return; }
+  if (e.target.closest("[data-shareapp]")){ const url = location.origin + location.pathname; (navigator.share ? navigator.share({title:t("app_name"), text:t("help_share_text"), url}) : Promise.reject()).catch(e => { if (!e || e.name!=="AbortError") toast(t("share_fail")); }); return; }
   if (e.target.closest("[data-lesson]")){ day(todayKey()).lesson = true; save(); renderToday(); return; }
   const go = e.target.closest("[data-go]"); if (go){ if(go.id==="nextBtn"&&!go.dataset.go){ day(todayKey()).done[go.dataset.h]=true; save(); renderToday(); toast(t("toast_one_more")); return; } if(go.dataset.go){ show(go.dataset.go); if(go.dataset.mode) setMode(go.dataset.mode); } }
 });
@@ -931,7 +950,18 @@ $("#obNext").onclick = () => {
 
 applyTheme(); applyI18n(); setMode("daily");
 document.addEventListener("click", e => { if (e.target.closest("[data-brief]")){ day(todayKey()).brief = true; save(); renderToday(); } });
-if (!S.settings.start) wizard(false); else { renderToday(); syncFromHash(); if (location.hash==="#sos"){ history.replaceState(null,"",location.pathname); startSOS(); } }
+if (!S.settings.start) wizard(false); else {
+  renderToday(); syncFromHash(); openFromHash();
+}
+// Home-screen shortcuts and shared links: #sos opens the 1-minute reset, #checkin the daily check-in.
+// Handled on load and when a link changes the hash while the app is already open.
+function openFromHash(){
+  const h = location.hash;
+  if (!S.settings.start || (h!=="#sos" && h!=="#checkin")) return;
+  history.replaceState(null, "", location.pathname);
+  if (h==="#sos") startSOS(); else { show("checkin"); setMode("daily"); }
+}
+addEventListener("hashchange", () => { syncFromHash(); openFromHash(); });
 // refresh when returning to the app, or when the app day rolls over while open
 let lastKey = todayKey();
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !W_){ lastKey=todayKey(); renderAll(); } });
