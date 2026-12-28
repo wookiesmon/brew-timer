@@ -27,7 +27,7 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
 const numOrNull = v => (typeof v==="number" && isFinite(v)) ? v : null;
@@ -67,6 +67,9 @@ function normalize(d){
   s.lastSync = numOrNull(s.lastSync);
   if (!KEY_RE.test(s.easyUntil)) s.easyUntil = null; if (!KEY_RE.test(s.gapAck)) s.gapAck = null;
   s.helpAsk = oneOf(s.helpAsk, ["yes","no"], null); if (!KEY_RE.test(s.helpDay)) s.helpDay = null;
+  s.firstWin = oneOf(s.firstWin, ["done","skipped"], null); s.installHint = oneOf(s.installHint, ["hidden"], null);
+  // Profiles made before the first-win step skip it.
+  if (src.start && !("firstWin" in src)) s.firstWin = "skipped";
   const seen = new Set();
   o.stack = (Array.isArray(o.stack) ? o.stack : []).map(obj).filter(x => typeof x.id==="string" && /^[a-z0-9_]{1,40}$/.test(x.id) && !seen.has(x.id) && seen.add(x.id))
     .map(x => ({id:x.id, name: x.id.startsWith("custom_") ? String(x.name||"").slice(0,60) : "", dose:numOrNull(x.dose), unit:oneOf(x.unit, UNITS, "mg"), slot:oneOf(x.slot, ["morning","midday","evening","night"], "morning")}));
@@ -323,6 +326,25 @@ function lessonHTML(k){
     <p class="small" style="margin:6px 0 10px"><b>${t("lesson_try")}</b> ${esc(t("les"+n+"_d"))}</p>
     <button class="btn ghost" data-lesson="1">${t("lesson_done")}</button></div>`;
 }
+// Install guidance: iOS has no install prompt (Share → Add to Home Screen); Android/Chrome fires beforeinstallprompt.
+// Shown after the first win, only in a browser tab, until installed or hidden.
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (document.querySelector("#v-today.on")) renderToday(); });
+addEventListener("appinstalled", () => { S.settings.installHint = "hidden"; save(); });
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function installHTML(){
+  if (standalone() || S.settings.installHint || !S.settings.firstWin) return "";
+  if (!installEvt && !isIOS()) return "";
+  const how = installEvt ? `<button class="btn" data-install="go">${t("inst_btn")}</button>` : `<ol class="small" style="margin:6px 0 10px;padding-left:20px"><li>${t("inst_ios1")}</li><li>${t("inst_ios2")}</li><li>${t("inst_ios3")}</li></ol>`;
+  return `<div class="card info"><b>${t("inst_title")}</b><p class="small" style="margin:6px 0 10px">${t("inst_why")}</p>${how}<button class="btn line" data-install="hide" style="margin-left:8px;min-height:40px">${t("inst_hide")}</button></div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-install]"); if (!b) return;
+  if (b.dataset.install === "go" && installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r && r.outcome === "accepted") S.settings.installHint = "hidden"; }
+  else S.settings.installHint = "hidden";
+  save(); renderToday();
+});
 // Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
 // Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
 function briefHTML(k){
@@ -353,6 +375,7 @@ function renderToday(){
   $("#backCard").innerHTML = backHTML(k);
   $("#lessonCard").innerHTML = lessonHTML(k);
   $("#helpCard").innerHTML = helpHTML(k);
+  $("#installCard").innerHTML = installHTML();
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
@@ -477,10 +500,21 @@ $("#tension").onclick = e => {
   renderTension();
   const again = $(`#tension [data-tk="${b.dataset.tk}"][data-v="${b.dataset.v}"], #tension [data-ttag="${b.dataset.ttag}"]`); if (again) again.focus();
 };
+// First win: right after setup, a guided 60-second reset so day 1 starts with something done, not a list.
+function startFirstWin(){ bPreset = PRESETS[0]; bDur = 60; bTension = {pre:null, idx:null}; show("breathe"); }
+function firstWinHTML(){
+  if (S.settings.firstWin) return "";
+  return `<div class="card soft"><div class="eyebrow">${t("fw_eyebrow")}</div><p class="small" style="margin:6px 0 10px">${t("fw_body")}</p><div class="grid2"><button class="btn" data-fwstart="1">${t("fw_start")}</button><button class="btn line" data-fwskip="1">${t("fw_skip")}</button></div></div>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-fwskip]")){ S.settings.firstWin = "skipped"; save(); show("today"); }
+  if (e.target.closest("[data-fwstart]") && !bRun) $("#bStart").click();
+});
 // "Stressed right now?": straight to a 1-minute cyclic-sighing reset with a tension rating.
 function startSOS(){ bPreset = PRESETS[0]; bDur = 60; bTension = {pre:null, idx:null}; show("breathe"); }
 $("#sosBtn").onclick = startSOS;
 function renderBreathe(){
+  $("#firstWin").innerHTML = firstWinHTML();
   renderTension();
   $("#presets").innerHTML = PRESETS.map(p=>`<button class="preset" data-p="${p.id}" aria-pressed="${p===bPreset}"><b>${t("p_"+p.id)}</b><span class="small muted">${t("p_"+p.id+"_d")}</span></button>`).join("");
   $("#durSeg").innerHTML = [60,180,300,600].map(s=>`<button data-d="${s}" aria-pressed="${s===bDur}">${t("min_n",{n:s/60})}</button>`).join("");
@@ -496,7 +530,9 @@ function stopBreath(done){
   const secs = bRun ? Math.round((Date.now()-bRun.start)/1000) : 0; bRun=null;
   $("#cueTime").textContent="";
   const orb=$("#orb"); orb.style.transition="transform 1s"; orb.style.transform="scale(.45)";
-  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id,pre:bTension.pre,post:null,tag:null}); bTension = {pre:null, idx:S.breath.length-1}; day(todayKey()).done.breath_am = true; save(); toast(done?t("toast_breath_done"):t("toast_breath_saved",{n:Math.round(secs/60)})); }
+  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id,pre:bTension.pre,post:null,tag:null}); bTension = {pre:null, idx:S.breath.length-1}; day(todayKey()).done.breath_am = true;
+    const firstWin = !S.settings.firstWin; if (firstWin) S.settings.firstWin = "done";
+    save(); toast(firstWin ? t("fw_done") : done ? t("toast_breath_done") : t("toast_breath_saved",{n:Math.round(secs/60)})); }
   renderBreathe(); if (done) $("#cue").textContent = t("well_done");
 }
 $("#bStart").onclick = () => {
@@ -898,7 +934,7 @@ function drawStep(){
       t("sum_window",{h:fmtNum(Math.round(c.windowH*2)/2)}) + (c.windowH>12 ? " — "+t("sum_window_long") : ""),
       t("sum_train",{when:t("train_"+d.trainTime)}),
       d.act.type!=="none" && d.act.days.length ? t("sum_act",{act:t("act_"+d.act.type),days,t:fmtTime(d.act.time)}) : "",
-      pr ? t("sum_protein",pr) : "", d.age>=50 ? t("sum_age50") : ""
+      pr ? t("sum_protein",pr) : "", d.age>=50 ? t("sum_age50") : "", t("sum_expect")
     ].filter(Boolean);
     S.settings = keep;
     h = `${edit?"":`<label class="f" for="obStart">${t("f_start")}</label><input type="date" id="obStart" value="${W_.start}">`}
@@ -946,6 +982,7 @@ $("#obNext").onclick = () => {
   if (first){ S.settings.start = W_.start; if (W_.waist!=null||W_.weight!=null) S.weekly[todayKey()] = {waist:W_.waist,weight:W_.weight,hrv:null,rhr:null}; }
   S = normalize(S); save(); $("#onboard").classList.remove("on"); applyI18n(); renderAll();
   toast(t(first ? "toast_day1" : "toast_profile")); W_ = null;
+  if (first && !S.settings.firstWin) startFirstWin();
 };
 
 applyTheme(); applyI18n(); setMode("daily");

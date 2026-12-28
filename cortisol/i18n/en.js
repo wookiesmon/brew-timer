@@ -384,6 +384,14 @@
   help_fb_note: "Opens a public GitHub page. Please don't include private health details.",
 
   brief_ready_rest: "Ready: a good day to recover with an easy walk.",
+  /* first win & install */
+  fw_eyebrow: "Your first win", fw_body: "Let's start with one minute of calm. Follow the circle: two breaths in through the nose, one long breath out.", fw_start: "Start 1 minute", fw_skip: "Skip for now",
+  fw_done: "Day 1 started. That's your first reset.",
+  sum_expect: "What to expect: sleep and stress often shift first; once habits settle, about 0.5–1 cm (¼–½ in) a week off the waist is a good pace.",
+  inst_title: "Add Ebb to your Home Screen", inst_why: "It opens like an app, works offline and keeps your data on this phone.",
+  inst_btn: "Install", inst_hide: "Not now",
+  inst_ios1: "Tap the Share button (the square with an arrow).", inst_ios2: "Scroll down and tap \"Add to Home Screen\".", inst_ios3: "Tap \"Add\". Open Ebb from its new icon.",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

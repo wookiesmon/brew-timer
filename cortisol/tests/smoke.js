@@ -55,7 +55,21 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     await p.click("#obNext");
     const summary = (await p.$$eval("#obBody li", (l) => l.map((x) => x.textContent))).join(" | ");
     check("summary times caffeine 10 h before bed", summary.includes("2:00 PM"), summary.slice(0, 80));
+    check("summary sets an honest pace", summary.includes("What to expect"));
     await p.click("#obNext");
+
+    // 1b. First win: setup ends on a guided 1-minute reset, not a list. Skip works; finishing counts.
+    await p.waitForFunction(() => document.querySelector("#v-breathe").classList.contains("on"), null, { timeout: 3000 });
+    check("setup ends on a 1-minute first win", (await p.textContent("#firstWin")).includes("first win") && await p.evaluate(() => bDur === 60));
+    await p.click("[data-fwskip]");
+    await p.waitForFunction(() => document.querySelector("#v-today.on"), null, { timeout: 3000 });
+    check("'Skip for now' goes to Today", await p.evaluate(() => S.settings.firstWin === "skipped"));
+    await p.evaluate(() => { S.settings.firstWin = null; startFirstWin(); });
+    await p.waitForFunction(() => document.querySelector("#v-breathe").classList.contains("on"), null, { timeout: 3000 });
+    await p.click("[data-fwstart]"); check("the card's Start button starts the reset", await p.evaluate(() => !!bRun));
+    await p.evaluate(() => { bRun.start -= 61000; stopBreath(true); });
+    check("finishing the first win counts it once", await p.evaluate(() => { renderBreathe(); return S.settings.firstWin === "done" && day(todayKey()).done.breath_am === true && document.querySelector("#firstWin").textContent.trim() === ""; }));
+    await p.click("nav [data-tab=today]");
 
     // 2. Today: habits timed from the schedule, score moves when ticked
     const labels = await p.$$eval(".habit .l", (l) => l.map((x) => x.textContent));
@@ -149,7 +163,7 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     await gctx.close();
 
     // 11. Store readiness: manifest fields, privacy page, shortcuts
-    const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
     const sp = await sctx.newPage();
     const man = await (await sp.request.get(URL + "manifest.json")).json();
     check("manifest is store-ready", !!man.description && man.categories.includes("health") && man.screenshots.length >= 2 && man.shortcuts.length >= 2);
@@ -165,6 +179,10 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     await sp.addInitScript(([st, d]) => { if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: st, lang: "en", flags: { heart: true } }, days: d, weekly: {}, pss: {}, breath: [], stack: [] })); }, [ymd(st2), d2]);
     await sp.goto(URL);
     check("day-7 helping check appears", (await sp.textContent("#helpCard")).includes("helping"));
+    check("existing users skip the first win", await sp.evaluate(() => S.settings.firstWin === "skipped"));
+    check("iPhone gets Add to Home Screen steps", (await sp.textContent("#installCard")).includes("Add to Home Screen"));
+    await sp.click("[data-install=hide]");
+    check("'Not now' hides the install tip for good", (await sp.textContent("#installCard")).trim() === "" && await sp.evaluate(() => JSON.parse(localStorage.getItem("ebb.v1")).settings.installHint === "hidden"));
     await sp.click("[data-help=no]");
     check("'Not yet' offers feedback, not a rating", (await sp.textContent("#helpCard")).includes("Send feedback"));
     await sp.evaluate(() => { S.settings.helpDay = "2000-01-01"; renderToday(); });

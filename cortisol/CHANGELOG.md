@@ -8,3 +8,4 @@
 - 2026-12-24: v5. Two-minute habits and gentle catch-up (retention). The Living Bot now runs daily with a million-download scorecard review and a single rolling PR.
 - 2026-12-26: v6, daily run. 30-second daily lesson (28 lessons, EN/KO); "Share my week" card; ashwagandha safety note updated. Smoke test 29/29.
 - 2026-12-27: v7, daily run. Store-readiness pack and privacy page; day-7 "Is Ebb helping?" check; shortcut links that work while the app is open; rest-day briefing fix; melatonin safety update. Smoke test 37/37.
+- 2026-12-28: v8, daily run. First win at the end of setup; "what to expect" pace line; Add to Home Screen tip. Smoke test 45/45.

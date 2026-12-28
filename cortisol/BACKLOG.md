@@ -6,7 +6,7 @@ The Living Bot takes items from the top of **Next** (see `LIVING_BOT.md`). The o
 1. **Reset-with-me and challenge links** (scorecard: Growth 2/5). `#sos` and `#challenge` deep links with a Share button after a reset; offer the "Share my week" card at days 7/28/56/84.
 2. **About and evidence sheet** (scorecard: Trust 3/5). A page that says who made Ebb, what it is and isn't (wellness, not medical), how habits and supplements were graded, and links to the research; linked from Settings and `privacy.html`.
 3. **Calendar reminders (.ics)** (scorecard: Retention 2/5). Download the day's key times as calendar alarms that fire offline. This is the only kind of reminder an iPhone web app can schedule.
-4. **Onboarding that ends in a first win** (scorecard: Activation 3/5). The last onboarding step runs a guided 60-second reset, then shows an honest outcome line and an optional waist measurement, then an install hint (Add to Home Screen).
+4. **"Your next 12 weeks" plan view** (scorecard: Activation 4/5). On the summary step: phase dates, the first PSS-10 retest and waist check days, drawn as a simple timeline.
 5. **Self-hosted fonts** (scorecard: Speed 3/5, Trust). Serve Fraunces and Inter from `cortisol/fonts/` (WOFF2, cached by the worker) and drop the Google Fonts request, so no third-party request carries the user's IP address. Add a page-weight check to the smoke test.
 6. **Spanish (es).** Add `i18n/es.js` (plus catalog and sync files) with the same keys as `en.js`; Latin-American Spanish, wellness-only wording, Latin-friendly food examples. Add "es" to `LANGS` in `app.js` and the files to `SHELL` in `sw.js`.
 7. **Sleep-debt tracker** (trend: Rise). A weighted 14-night estimate against the sleep need from the profile, capped at 20 h, with a Reset link. Show it in the morning briefing.
@@ -34,6 +34,7 @@ The Living Bot takes items from the top of **Next** (see `LIVING_BOT.md`). The o
 - Lab-test affiliate links at checkpoints, disclosed next to each link.
 
 ## Done
+- v8: onboarding ends in a guided 60-second first win (Start/Skip on one card; counts the morning-breathing habit), an honest "what to expect" pace line, and an Add to Home Screen tip (iPhone steps, or the browser's Install button), dismissible for good.
 - v7: store-readiness pack (manifest description/categories/screenshots/shortcuts, Open Graph tags + og.jpg, `privacy.html` EN/KO linked from Settings), `#sos`/`#checkin` links that also work while the app is open, a one-time day-7 "Is Ebb helping?" check, a rest-day briefing fix, and a melatonin safety update (2026 heart-failure signal; clashes with the heart flag).
 - v6: 30-second daily lesson (28 lessons, EN/KO) and a "Share my week" canvas card (local PNG, waist change off by default); ashwagandha note updated with the 2026 UK/German regulator advice.
 - v5: two-minute habits (a "2 min" chip on each habit; counts half, or fully on easy days) and gentle catch-up (welcome-back after 2+ empty days: resume, or pause the program clock; then three easy days; no lost-streak wording).
