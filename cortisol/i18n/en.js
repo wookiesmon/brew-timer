@@ -392,6 +392,17 @@
   inst_btn: "Install", inst_hide: "Not now",
   inst_ios1: "Tap the Share button (the square with an arrow).", inst_ios2: "Scroll down and tap \"Add to Home Screen\".", inst_ios3: "Tap \"Add\". Open Ebb from its new icon.",
 
+  /* calendar reminders */
+  cal_h: "Reminders in your calendar", cal_why: "Your phone's calendar can remind you at the right times, even offline. Ebb builds the file here; nothing is sent anywhere.",
+  cal_morning_t: "Ebb: morning light", cal_morning_b: "Get outside for 10 minutes of daylight before screens.",
+  cal_caf_t: "Ebb: last caffeine", cal_caf_b: "Switch to water or decaf from now to protect tonight's sleep.",
+  cal_evening_t: "Ebb: dim lights + check in", cal_evening_b: "Lights low, screens down, and a 30-second check-in.",
+  cal_wind_t: "Ebb: wind down", cal_wind_b: "Lights out in 30 minutes. One minute of slow breathing helps.",
+  cal_add: "Add to my calendar", cal_again: "Download again", cal_added: "Added {d}.",
+  cal_note: "If you change your schedule, download it again and delete the old Ebb events.",
+  cal_done: "Opening your calendar…", cal_none: "Pick at least one reminder.",
+  cal_hint_t: "Want a nudge at the right times?", cal_hint_b: "Add four gentle reminders to your phone's calendar, timed to your day.", cal_hint_go: "Set up reminders",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

@@ -71,6 +71,23 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("finishing the first win counts it once", await p.evaluate(() => { renderBreathe(); return S.settings.firstWin === "done" && day(todayKey()).done.breath_am === true && document.querySelector("#firstWin").textContent.trim() === ""; }));
     await p.click("nav [data-tab=today]");
 
+    // 1c. Calendar reminders: an .ics built on the device from the schedule (wake 8:00, bed 12:00 AM)
+    await p.click("nav [data-tab=plan]");
+    const calShown = await p.waitForFunction(() => document.querySelectorAll("#calCard [data-calk]").length === 4, null, { timeout: 3000 }).then(() => true, () => false);
+    check("Plan offers 4 calendar reminders", calShown);
+    const ics = await p.evaluate(() => icsText(CAL_KINDS));
+    const starts = [...ics.matchAll(/DTSTART:\d{8}T(\d{4})00/g)].map((m) => m[1]);
+    check("reminders follow the schedule", starts.join(",") === "0815,1400,2230,2330", starts.join(","));
+    check("calendar file is valid and repeats daily with alarms", ics.startsWith("BEGIN:VCALENDAR\r\n") && ics.trim().endsWith("END:VCALENDAR") && (ics.match(/BEGIN:VEVENT/g) || []).length === 4 && (ics.match(/BEGIN:VALARM/g) || []).length === 4 && /RRULE:FREQ=DAILY;UNTIL=\d{8}T235959/.test(ics) && !/DTSTART:[^\r]*Z/.test(ics));
+    const folded = await p.evaluate(() => icsFold("DESCRIPTION:" + "휴대폰 캘린더가 오프라인에서도 딱 맞는 시간에 알려 줘요. ".repeat(4)).split("\r\n").every((l) => new TextEncoder().encode(l).length <= 75));
+    check("long (Korean) lines are folded to 75 bytes", folded);
+    await p.uncheck('#calCard [data-calk="caffeine"]');
+    const dl = p.waitForEvent("download", { timeout: 5000 }).catch(() => null);
+    await p.click("#calAdd"); const file = await dl;
+    check("Add to my calendar downloads ebb-reminders.ics", !!file && file.suggestedFilename() === "ebb-reminders.ics");
+    check("chosen reminders are remembered", await p.evaluate(() => JSON.stringify(S.settings.cal.kinds) === '["morning","evening","winddown"]' && !!S.settings.cal.at));
+    await p.click("nav [data-tab=today]");
+
     // 2. Today: habits timed from the schedule, score moves when ticked
     const labels = await p.$$eval(".habit .l", (l) => l.map((x) => x.textContent));
     check("habits are timed from the profile", labels.some((x) => x.includes("Up at 8:00 AM")) && labels.some((x) => x.includes("Lights out by 12:00 AM")));
@@ -180,6 +197,9 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     await sp.goto(URL);
     check("day-7 helping check appears", (await sp.textContent("#helpCard")).includes("helping"));
     check("existing users skip the first win", await sp.evaluate(() => S.settings.firstWin === "skipped"));
+    check("day 2+ offers calendar reminders once", (await sp.textContent("#calHintCard")).includes("nudge"));
+    await sp.click("[data-calhide]");
+    check("hiding the reminder tip sticks", (await sp.textContent("#calHintCard")).trim() === "" && await sp.evaluate(() => S.settings.calHint === "hidden"));
     check("iPhone gets Add to Home Screen steps", (await sp.textContent("#installCard")).includes("Add to Home Screen"));
     await sp.click("[data-install=hide]");
     check("'Not now' hides the install tip for good", (await sp.textContent("#installCard")).trim() === "" && await sp.evaluate(() => JSON.parse(localStorage.getItem("ebb.v1")).settings.installHint === "hidden"));
@@ -189,6 +209,7 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("helping check never asks again", (await sp.textContent("#helpCard")).trim() === "");
     const mel = await sp.evaluate(() => { const c = catItem("melatonin"); return (c.avoid || []).filter((f) => S.settings.flags[f]); });
     check("melatonin clashes with the heart safety answer", mel.includes("heart"));
+    check("berberine clashes with the heart safety answer", await sp.evaluate(() => (catItem("berberine").avoid || []).includes("heart")));
     await sp.goto(URL + "#checkin");
     const opened = await sp.waitForFunction(() => document.querySelector("#v-checkin").classList.contains("on"), null, { timeout: 3000 }).then(() => true, () => false);
     check("#checkin shortcut opens the check-in", opened);

@@ -117,7 +117,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* metabolic */
   sc_berberine: "Berberine",
-  sc_berberine_n: "People take it for blood sugar and lipids; evidence is moderate. Acts like a drug and affects many medicines. Talk to your doctor first.",
+  sc_berberine_n: "For blood sugar and lipids; moderate evidence. Acts like a drug and affects many medicines; a report links it to heart rhythm problems. Ask your doctor.",
   sc_myo_inositol: "Myo-inositol",
   sc_myo_inositol_n: "People take it for PCOS and insulin sensitivity; evidence is moderate in PCOS, weak otherwise. Can add to diabetes medicines.",
   sc_red_yeast_rice: "Red yeast rice",
@@ -147,7 +147,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* anti-inflammatory */
   sc_turmeric: "Turmeric / curcumin",
-  sc_turmeric_n: "People take it for joint comfort; evidence is moderate. High-absorption extracts are linked to rare liver injury. Caution with blood thinners.",
+  sc_turmeric_n: "For joint comfort; moderate evidence. Extracts are linked to rare liver injury (Health Canada now requires a label warning). Caution with blood thinners.",
 
   /* sport */
   sc_mct_oil: "MCT oil",

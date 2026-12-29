@@ -117,7 +117,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
 
   /* 대사 */
   sc_berberine: "베르베린",
-  sc_berberine_n: "혈당과 지질을 위해 먹어요. 근거는 중간이에요. 약처럼 작용해 많은 약과 상호작용해요. 먼저 의사와 상의하세요.",
+  sc_berberine_n: "혈당과 지질을 위해 먹어요. 근거는 중간이에요. 약처럼 작용해 많은 약과 상호작용하고, 심장 리듬 문제와의 연관 보고가 있어요. 의사와 상의하세요.",
   sc_myo_inositol: "미오이노시톨",
   sc_myo_inositol_n: "다낭성난소증후군과 인슐린 감수성을 위해 먹어요. 다낭성에선 근거가 중간, 그 외엔 약해요. 당뇨약과 효과가 더해질 수 있어요.",
   sc_red_yeast_rice: "홍국",
@@ -147,7 +147,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
 
   /* 항염 */
   sc_turmeric: "강황(커큐민)",
-  sc_turmeric_n: "관절 편안함을 위해 먹어요. 근거는 중간이에요. 흡수율 높인 추출물은 드문 간 손상과 연관돼요. 혈액희석제와는 주의하세요.",
+  sc_turmeric_n: "관절 편안함을 위해 먹어요. 근거는 중간이에요. 추출물은 드문 간 손상과 연관돼요(캐나다 보건부가 경고 표시를 의무화). 혈액희석제와는 주의하세요.",
 
   /* 운동 */
   sc_mct_oil: "MCT 오일",

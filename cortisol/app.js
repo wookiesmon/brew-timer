@@ -27,8 +27,9 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
+const CAL_KINDS = ["morning","caffeine","evening","winddown"];
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
 const numOrNull = v => (typeof v==="number" && isFinite(v)) ? v : null;
 const obj = v => v && typeof v==="object" && !Array.isArray(v) ? v : {};
@@ -68,6 +69,8 @@ function normalize(d){
   if (!KEY_RE.test(s.easyUntil)) s.easyUntil = null; if (!KEY_RE.test(s.gapAck)) s.gapAck = null;
   s.helpAsk = oneOf(s.helpAsk, ["yes","no"], null); if (!KEY_RE.test(s.helpDay)) s.helpDay = null;
   s.firstWin = oneOf(s.firstWin, ["done","skipped"], null); s.installHint = oneOf(s.installHint, ["hidden"], null);
+  { const c = obj(s.cal); s.cal = s.cal==null ? null : {kinds:(Array.isArray(c.kinds)?c.kinds:[]).filter(x=>CAL_KINDS.includes(x)), at:KEY_RE.test(c.at)?c.at:null}; }
+  s.calHint = oneOf(s.calHint, ["hidden"], null);
   // Profiles made before the first-win step skip it.
   if (src.start && !("firstWin" in src)) s.firstWin = "skipped";
   const seen = new Set();
@@ -326,6 +329,61 @@ function lessonHTML(k){
     <p class="small" style="margin:6px 0 10px"><b>${t("lesson_try")}</b> ${esc(t("les"+n+"_d"))}</p>
     <button class="btn ghost" data-lesson="1">${t("lesson_done")}</button></div>`;
 }
+// Calendar reminders: an .ics file of daily repeating events with alarms, built on the device from the
+// user's schedule. The phone's own calendar fires them, offline, with no server and no notification permission.
+// Times are "floating" (no time zone), so they follow the phone's local time when travelling.
+function calEvents(){
+  const c = sched();
+  return [
+    {kind:"morning",  min:c.wake+15, title:"cal_morning_t", body:"cal_morning_b", hash:""},
+    {kind:"caffeine", min:c.caf,     title:"cal_caf_t",     body:"cal_caf_b",     hash:""},
+    {kind:"evening",  min:c.dim,     title:"cal_evening_t", body:"cal_evening_b", hash:"#checkin"},
+    {kind:"winddown", min:c.bed-30,  title:"cal_wind_t",    body:"cal_wind_b",    hash:"#sos"},
+  ];
+}
+const icsEsc = v => String(v).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+// Lines over 75 octets are folded, as RFC 5545 asks (Korean text runs long).
+const icsFold = line => { const out=[]; let cur="", n=0; for (const ch of line){ const b = new TextEncoder().encode(ch).length; if (n+b > 74){ out.push(cur); cur=" "; n=1; } cur+=ch; n+=b; } out.push(cur); return out.join("\r\n"); };
+function icsText(kinds, now = new Date()){
+  const s = S.settings, start = parseKey(todayKey()), url = location.origin + location.pathname;
+  const progEnd = addDays(parseKey(s.start || todayKey()), 84);
+  const until = progEnd > start ? progEnd : addDays(start, 30);
+  const stamp = now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const dt = (d, min) => { const x = addDays(d, Math.floor(min/1440)); const m = ((min%1440)+1440)%1440; return keyOf(x).replace(/-/g,"")+"T"+pad(Math.floor(m/60))+pad(m%60)+"00"; };
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ebb//Calm Core//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Ebb"];
+  for (const e of calEvents().filter(e => kinds.includes(e.kind))){
+    L.push("BEGIN:VEVENT", "UID:ebb-"+e.kind+"@ebb.app", "DTSTAMP:"+stamp,
+      "DTSTART:"+dt(start, e.min), "DURATION:PT10M", "RRULE:FREQ=DAILY;UNTIL="+keyOf(until).replace(/-/g,"")+"T235959",
+      "SUMMARY:"+icsEsc(t(e.title)), "DESCRIPTION:"+icsEsc(t(e.body)+"\n"+url+e.hash), "URL:"+url+e.hash, "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(t(e.title)),"TRIGGER:PT0M","END:VALARM","END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n")+"\r\n";
+}
+function calHTML(){
+  const c = S.settings.cal, on = c ? c.kinds : CAL_KINDS, T = m => fmtTime(fromMin(m));
+  const rows = calEvents().map(e => `<label class="row" style="gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-calk="${e.kind}" ${on.includes(e.kind)?"checked":""}><span><b>${T(e.min)}</b> · ${esc(t(e.title))}</span></label>`).join("");
+  return `<h3>${t("cal_h")}</h3><p class="small muted" style="margin:4px 0 8px">${t("cal_why")}</p>${rows}
+    <button class="btn block" id="calAdd" style="margin-top:10px">${t(c && c.at ? "cal_again" : "cal_add")}</button>
+    <p class="small muted" style="margin:8px 0 0">${c && c.at ? t("cal_added",{d:parseKey(c.at).toLocaleDateString(locale(),{month:"short",day:"numeric"})})+" " : ""}${t("cal_note")}</p>`;
+}
+function calHintHTML(k){
+  const s = S.settings; if (s.cal || s.calHint || !s.firstWin || dayNum(k) < 2 || dayNum(k) > 84) return "";
+  return `<div class="card soft"><b>${t("cal_hint_t")}</b><p class="small" style="margin:6px 0 10px">${t("cal_hint_b")}</p><div class="grid2"><button class="btn" data-calgo="1">${t("cal_hint_go")}</button><button class="btn line" data-calhide="1">${t("inst_hide")}</button></div></div>`;
+}
+function downloadCal(){
+  const kinds = [...document.querySelectorAll("#calCard [data-calk]")].filter(x=>x.checked).map(x=>x.dataset.calk);
+  if (!kinds.length){ toast(t("cal_none")); return; }
+  const blob = new Blob([icsText(kinds)], {type:"text/calendar;charset=utf-8"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ebb-reminders.ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  S.settings.cal = {kinds, at:todayKey()}; save(); renderPlan(); toast(t("cal_done"));
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#calAdd")) downloadCal();
+  if (e.target.closest("[data-calgo]")){ show("plan"); setTimeout(() => $("#calCard").scrollIntoView({block:"start", behavior: reduce ? "auto" : "smooth"}), 50); }
+  if (e.target.closest("[data-calhide]")){ S.settings.calHint = "hidden"; save(); renderToday(); }
+});
 // Install guidance: iOS has no install prompt (Share → Add to Home Screen); Android/Chrome fires beforeinstallprompt.
 // Shown after the first win, only in a browser tab, until installed or hidden.
 let installEvt = null;
@@ -376,6 +434,7 @@ function renderToday(){
   $("#lessonCard").innerHTML = lessonHTML(k);
   $("#helpCard").innerHTML = helpHTML(k);
   $("#installCard").innerHTML = installHTML();
+  $("#calHintCard").innerHTML = calHintHTML(k);
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
@@ -663,6 +722,7 @@ function renderProgress(){
 const G = g => `<span class="grade g${g[0]}">${g}</span>`;
 function renderPlan(){
   const w = weekOf(todayKey()), ph = phaseOf(w), s = S.settings;
+  $("#calCard").innerHTML = calHTML();
   $("#phaseCard").innerHTML = `<div class="eyebrow">${t("phase_card",{n:ph.n,a:ph.weeks[0],b:ph.weeks[1]})}</div><h2 style="margin:4px 0">${t("ph"+ph.n)}</h2><p style="margin:4px 0 8px">${t("ph"+ph.n+"_goal")}</p><ul class="tight">${t("ph"+ph.n+"_f").split("|").map(f=>`<li>${f}</li>`).join("")}</ul><p class="small" style="margin-bottom:0"><b>${t("new_this")}</b> ${t("ph"+ph.n+"_new")}</p>`;
   $("#weeks").innerHTML = Array.from({length:12},(_,i)=>{ const n=i+1, cls=n<w?"past":n===w?"now":"future"; return `<div class="week ${cls}"><span class="node"></span><div><div class="small muted">${t("week_n",{n,name:t("ph"+phaseOf(n).n)})}</div><div>${t("wk"+n)}</div></div></div>`; }).join("");
   const suppRows = SUPPS.map(x=>{ const [label,sub]=suppText(x); return `<tr><td><b>${label}</b> <span class="tag">${t("tier_tag",{n:x.tier})}</span><div class="small muted">${sub}</div>${suppSafe(x)?"":`<div class="small" style="color:var(--warning)">${ICON.warn}${t("skipped_flag")}</div>`}</td></tr>`; }).join("");

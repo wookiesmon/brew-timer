@@ -69,7 +69,7 @@ window.EBB_CATALOG = [
   {id:"l_carnitine", cat:"longevity", unit:"mg", dose:1000, ul:null, slot:"morning", grade:"C", skip:false, replaces:[], avoid:["thyroid"], warn:[], lab:false},
 
   /* --- metabolic and blood sugar --- */
-  {id:"berberine", cat:"metabolic", unit:"mg", dose:1000, ul:null, slot:"midday", grade:"B", skip:false, replaces:[], avoid:["preg","diabetes","thinner","ssri"], warn:[{with:"red_yeast_rice", key:"w_statin"}, {with:"myo_inositol", key:"w_sugar"}], lab:false},
+  {id:"berberine", cat:"metabolic", unit:"mg", dose:1000, ul:null, slot:"midday", grade:"B", skip:false, replaces:[], avoid:["preg","diabetes","thinner","ssri","heart"], warn:[{with:"red_yeast_rice", key:"w_statin"}, {with:"myo_inositol", key:"w_sugar"}], lab:false},
   {id:"myo_inositol", cat:"metabolic", unit:"g", dose:2, ul:null, slot:"morning", grade:"B", skip:false, replaces:[], avoid:["diabetes"], warn:[], lab:false},
   {id:"red_yeast_rice", cat:"metabolic", unit:"mg", dose:1200, ul:null, slot:"evening", grade:"B", skip:false, replaces:[], avoid:["preg","liver","kidney"], warn:[{with:"s_ash", key:"w_liver"}, {with:"ashwagandha", key:"w_liver"}], lab:false},
 
