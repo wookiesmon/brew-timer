@@ -10,3 +10,4 @@
 - 2026-12-27: v7, daily run. Store-readiness pack and privacy page; day-7 "Is Ebb helping?" check; shortcut links that work while the app is open; rest-day briefing fix; melatonin safety update. Smoke test 37/37.
 - 2026-12-28: v8, daily run. First win at the end of setup; "what to expect" pace line; Add to Home Screen tip. Smoke test 45/45.
 - 2026-12-29: v9, daily run. Calendar reminders; berberine and turmeric safety updates. Smoke test 54/54.
+- 2026-12-30: v10, daily run. Sleep debt on Progress and in the morning briefing. Smoke test 63/63.

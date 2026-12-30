@@ -403,6 +403,16 @@
   cal_done: "Opening your calendar…", cal_none: "Pick at least one reminder.",
   cal_hint_t: "Want a nudge at the right times?", cal_hint_b: "Add four gentle reminders to your phone's calendar, timed to your day.", cal_hint_go: "Set up reminders",
 
+  /* sleep debt */
+  debt_h: "Sleep debt", debt_unit: "hours, last 2 weeks", debt_reset: "Reset",
+  debt_brief: "Sleep debt: about {h} h over the last 2 weeks.",
+  debt_low: "You're close to caught up. Keep your bedtime steady.",
+  debt_mid: "A little behind. One or two nights 30–60 minutes earlier will pay it back.",
+  debt_high: "Running behind. Go easier on training and protect your bedtime this week; a weekend lie-in of more than an hour can shift your body clock.",
+  debt_how: "Each night compared with your {need} h need; recent nights count more, and longer nights pay debt back. Based on {n} logged nights. An estimate for habits, not a medical measure.",
+  debt_empty: "Log your sleep for 3 nights (Check-in or Apple Health) to see an estimate.",
+  debt_aria: "Sleep debt about {h} hours out of a 20-hour scale", debt_reset_done: "Fresh start: earlier nights are no longer counted.",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

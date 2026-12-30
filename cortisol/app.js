@@ -27,7 +27,7 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null, debtFrom:null}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
 const CAL_KINDS = ["morning","caffeine","evening","winddown"];
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
@@ -70,7 +70,7 @@ function normalize(d){
   s.helpAsk = oneOf(s.helpAsk, ["yes","no"], null); if (!KEY_RE.test(s.helpDay)) s.helpDay = null;
   s.firstWin = oneOf(s.firstWin, ["done","skipped"], null); s.installHint = oneOf(s.installHint, ["hidden"], null);
   { const c = obj(s.cal); s.cal = s.cal==null ? null : {kinds:(Array.isArray(c.kinds)?c.kinds:[]).filter(x=>CAL_KINDS.includes(x)), at:KEY_RE.test(c.at)?c.at:null}; }
-  s.calHint = oneOf(s.calHint, ["hidden"], null);
+  s.calHint = oneOf(s.calHint, ["hidden"], null); if (!KEY_RE.test(s.debtFrom)) s.debtFrom = null;
   // Profiles made before the first-win step skip it.
   if (src.start && !("firstWin" in src)) s.firstWin = "skipped";
   const seen = new Set();
@@ -403,23 +403,56 @@ document.addEventListener("click", async e => {
   else S.settings.installHint = "hidden";
   save(); renderToday();
 });
+// Sleep need from the profile's sleep window, 7-9 h (adults 18-64 need 7+; the window shows what they aim for).
+function sleepNeed(){ return Math.min(9, Math.max(7, Math.round(sched().sleepH*2)/2)); }
+// Sleep debt: a running balance over the last 14 nights. Each logged night adds (need - slept): short nights add
+// debt, long nights pay it back. The last 7 nights count in full, nights 8-14 at half weight. Nights with no log are
+// skipped, never guessed. Needs 3+ logged nights in the last week. Clamped to 0-20 h. An estimate for habits, not a
+// medical measure. "Reset" ignores nights before today (e.g. after a trip or a missing week of logs).
+function nightSleep(k){ const d = S.days[k]; return d ? (d.checkin && d.checkin.sleep) ?? (d.health && d.health.sleep) ?? null : null; }
+function sleepDebt(k){
+  const need = sleepNeed(), from = S.settings.debtFrom; let h = 0, recent = 0, n = 0;
+  for (let i = 0; i < 14; i++){
+    const kk = keyOf(addDays(parseKey(k), -i)); if (from && kk < from) break;
+    const v = nightSleep(kk); if (v == null || v <= 0 || v > 16) continue;
+    h += (need - v) * (i < 7 ? 1 : 0.5); n++; if (i < 7) recent++;
+  }
+  if (recent < 3) return null;
+  h = Math.round(Math.min(20, Math.max(0, h)) * 2) / 2;
+  return {h, nights:n, need, level: h <= 2 ? "low" : h <= 5 ? "mid" : "high"};
+}
+function debtHTML(k){
+  const d = sleepDebt(k);
+  if (!d) return `<h3>${t("debt_h")}</h3><p class="small muted" style="margin:4px 0 0">${t("debt_empty")}</p>`;
+  const pct = Math.round(d.h / 20 * 100), col = {low:"var(--primary)", mid:"var(--warning)", high:"var(--danger)"}[d.level];
+  return `<div class="spread"><h3>${t("debt_h")}</h3><button class="btn line" data-debtreset="1" style="min-height:36px;padding:6px 12px;font-size:13px">${t("debt_reset")}</button></div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin:6px 0"><span style="font:600 34px/1 var(--serif)">${fmtNum(d.h)}</span><span class="small muted">${t("debt_unit")}</span></div>
+    <div role="img" aria-label="${esc(t("debt_aria",{h:fmtNum(d.h)}))}" style="height:8px;border-radius:8px;background:var(--primary-soft);overflow:hidden"><div style="height:100%;width:${pct}%;background:${col}"></div></div>
+    <p class="small" style="margin:10px 0 4px"><b>${t("debt_"+d.level)}</b></p>
+    <p class="small muted" style="margin:0">${t("debt_how",{need:fmtNum(d.need),n:d.nights})}</p>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-debtreset]")){ S.settings.debtFrom = todayKey(); save(); renderProgress(); toast(t("debt_reset_done")); }
+});
 // Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
 // Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
 function briefHTML(k){
   const d = day(k), dn = dayNum(k);
   if (currentSlot()!=="morning" || dn<1 || dn>84 || d.brief) return "";
   const c = sched(), T = m => fmtTime(fromMin(m)), yk = keyOf(addDays(parseKey(k),-1));
-  const need = Math.min(9, Math.max(7, Math.round(c.sleepH*2)/2));
+  const need = sleepNeed(), debt = sleepDebt(k);
   const sleep = (d.checkin && d.checkin.sleep) ?? (d.health && d.health.sleep) ?? (S.days[yk] && S.days[yk].health && S.days[yk].health.sleep) ?? null;
   const hrv = healthSeries("hrv"), lastH = hrv.length ? last(hrv)[1] : null, base = hrv.length>=4 ? avg(hrv.slice(-8,-1).map(x=>x[1])) : null;
   let word = null;
   if (sleep!=null){
     const lowHrv = base && lastH < base*0.85, okHrv = !base || lastH >= base*0.95;
     word = sleep < need-1.5 || lowHrv ? "brief_easy" : sleep >= need-0.5 && okHrv ? "brief_ready" : "brief_steady";
+    if (word==="brief_ready" && debt && debt.h > 5) word = "brief_steady";
   }
   const plan = weekPlan(weekOf(k))[parseKey(k).getDay()], work = plan.kind==="rest" ? t("brief_rest") : workoutText(plan, weekOf(k))[0];
   return `<div class="card info"><div class="spread"><b>${t("brief_title")}</b><button class="btn line" data-brief="hide" style="min-height:36px;padding:6px 12px;font-size:13px">${t("brief_hide")}</button></div>
     <p class="small" style="margin:8px 0 4px">${esc(sleep!=null ? t("brief_sleep",{h:fmtNum(sleep),need:fmtNum(need)}) : t("brief_nosleep"))}</p>
+    ${debt?`<p class="small" style="margin:4px 0">${esc(t("debt_brief",{h:fmtNum(debt.h)}))}</p>`:""}
     ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word==="brief_ready" && plan.kind==="rest" ? "brief_ready_rest" : word))}</b></p>`:""}
     <p class="small" style="margin:4px 0">${esc(t("brief_times",{caf:T(c.caf),work,bed:T(c.bed)}))}</p>
     <p class="small muted" style="margin:4px 0 0">${esc(t("brief_focus",{focus:t("wk"+weekOf(k))}))}</p></div>`;
@@ -691,6 +724,7 @@ $("#shSave").onclick = () => { const a = document.createElement("a"); a.href = $
 document.addEventListener("keydown", e => { if (e.key==="Escape") $("#shareSheet").classList.remove("on"); });
 
 function renderProgress(){
+  $("#debtCard").innerHTML = debtHTML(todayKey());
   const L=LEN(), W=WT();
   const waist = series(m=>toDisp(m.waist,L), S.weekly), weight = series(m=>toDisp(m.weight,W), S.weekly), hrv = healthSeries("hrv"), rhr = healthSeries("rhr");
   const stress = series(d=>d.checkin&&d.checkin.stress, S.days), sleep = series(d=>d.checkin&&d.checkin.sleep, S.days);

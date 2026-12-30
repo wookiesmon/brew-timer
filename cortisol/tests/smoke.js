@@ -228,6 +228,34 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("short night reads as Go easy", brief.includes("Go easy"));
     await m.click("[data-brief=hide]");
     check("briefing hides for the day", (await m.textContent("#briefCard")).trim() === "");
+
+    // 10. Sleep debt (need 8 h from wake 8:00 / bed 12:00 AM): 14-night balance, recent nights in full, older at half
+    const debt = await m.evaluate(() => {
+      const k = todayKey(), set = (vals) => { S.days = {}; vals.forEach((v, i) => { if (v != null) S.days[keyOf(addDays(parseKey(k), -i))] = { done: {}, checkin: { stress: 5, sleep: v } }; }); };
+      const out = {};
+      set([6, 6]); out.few = sleepDebt(k);
+      set([6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 8, 8, 8, 8, 8, 8, 8]); out.week = sleepDebt(k).h;
+      set([6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5, 6, 6, 6, 6, 6, 6, 6]); out.older = sleepDebt(k).h;
+      set([10, 6.5, 6.5, 6.5, 6.5, 6.5, 6.5]); out.payback = sleepDebt(k).h;
+      set(Array(14).fill(3)); out.cap = sleepDebt(k).h;
+      set(Array(14).fill(9)); out.floor = sleepDebt(k).h;
+      set([6.5, null, 6.5, null, 6.5]); out.gaps = sleepDebt(k).h;
+      set(Array(7).fill(6.5)); S.settings.debtFrom = null; save(); out.level = sleepDebt(k).level;
+      return out;
+    });
+    check("sleep debt needs 3 logged nights", debt.few === null);
+    check("a week of 6.5 h nights is 10.5 h of debt", debt.week === 10.5, String(debt.week));
+    check("nights 8-14 count at half weight", debt.older === 17.5, String(debt.older));
+    check("a long night pays debt back", debt.payback === 7, String(debt.payback));
+    check("sleep debt is capped at 20 h and never below 0", debt.cap === 20 && debt.floor === 0);
+    check("missing nights are skipped, not guessed", debt.gaps === 4.5, String(debt.gaps));
+    await m.click("nav [data-tab=progress]");
+    const dShown = await m.waitForFunction(() => document.querySelector("#debtCard").textContent.includes("10.5"), null, { timeout: 3000 }).then(() => true, () => false);
+    check("Progress shows the sleep debt card", dShown && debt.level === "high");
+    const briefDebt = await m.evaluate(() => { day(todayKey()).brief = false; return briefHTML(todayKey()); });
+    check("briefing mentions sleep debt and tempers 'Ready'", briefDebt.includes("Sleep debt: about 10.5 h") && !briefDebt.includes("Ready:"));
+    await m.click("[data-debtreset]");
+    check("Reset starts the count fresh", (await m.textContent("#debtCard")).includes("Log your sleep for 3 nights"));
     await mctx.close();
   } catch (e) {
     check("test run completed", false, e.message.split("\n")[0]);
