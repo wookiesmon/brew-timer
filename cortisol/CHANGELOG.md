@@ -11,3 +11,4 @@
 - 2026-12-28: v8, daily run. First win at the end of setup; "what to expect" pace line; Add to Home Screen tip. Smoke test 45/45.
 - 2026-12-29: v9, daily run. Calendar reminders; berberine and turmeric safety updates. Smoke test 54/54.
 - 2026-12-30: v10, daily run. Sleep debt on Progress and in the morning briefing. Smoke test 63/63.
+- 2026-12-31: v11, daily run. Fonts bundled; no outside requests on load; offline-size budget. Smoke test 68/68.

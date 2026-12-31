@@ -179,6 +179,20 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("2-minute version raises the score", Number(await g.textContent("#score")) > s0);
     await gctx.close();
 
+    // 10b. Speed & privacy: fonts are bundled, nothing is requested off-origin, and the offline app stays small
+    const fctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const fp = await fctx.newPage();
+    const offOrigin = [];
+    fp.on("request", (r) => { if (!r.url().startsWith(URL.replace(/cortisol\/$/, ""))) offOrigin.push(r.url()); });
+    await fp.goto(URL, { waitUntil: "networkidle" });
+    check("loading the app requests nothing off-origin", offOrigin.length === 0, offOrigin.slice(0, 2).join(" "));
+    const fontsOk = await fp.evaluate(async () => { await document.fonts.ready; await Promise.all([document.fonts.load('600 20px "Fraunces"'), document.fonts.load('400 16px "Inter"')]); return document.fonts.check('600 20px "Fraunces"') && document.fonts.check('400 16px "Inter"') && [...document.fonts].some((f) => f.family.includes("Fraunces") && f.status === "loaded"); });
+    check("bundled Fraunces and Inter load", fontsOk);
+    const shell = await fp.evaluate(async () => { const src = await (await fetch("sw.js")).text(); const list = JSON.parse(src.match(/const SHELL = (\[[^\]]*\])/)[1]); let bytes = 0, missing = []; for (const f of list) { const r = await fetch(f); if (!r.ok) missing.push(f); bytes += (await r.arrayBuffer()).byteLength; } return { bytes, missing, fonts: list.filter((f) => f.endsWith(".woff2")).length }; });
+    check("offline cache lists the 5 font files, all present", shell.fonts === 5 && shell.missing.length === 0, shell.missing.join(","));
+    check("offline app stays under the 480 KB budget", shell.bytes < 480 * 1024, Math.round(shell.bytes / 1024) + " KB");
+    await fctx.close();
+
     // 11. Store readiness: manifest fields, privacy page, shortcuts
     const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
     const sp = await sctx.newPage();
@@ -187,7 +201,9 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     const shotsOk = await Promise.all(man.screenshots.map(async (s) => (await sp.request.get(URL + s.src)).ok()));
     check("manifest screenshots exist", shotsOk.every(Boolean));
     const priv = await sp.request.get(URL + "privacy.html");
-    check("privacy page is reachable", priv.ok() && (await priv.text()).includes("stays on your device"));
+    const privText = await priv.text();
+    check("privacy page is reachable", priv.ok() && privText.includes("stays on your device"));
+    check("privacy page no longer mentions a Google font request", !privText.includes("Google Fonts") && privText.includes("bundled"));
 
     // 12. Day-7 "Is it helping?" once, then a #checkin shortcut
     const n2 = new Date(); n2.setHours(13, 0, 0, 0); await sp.clock.install({ time: n2 });
