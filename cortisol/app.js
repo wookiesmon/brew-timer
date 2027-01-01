@@ -27,7 +27,7 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null, debtFrom:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null, debtFrom:null, motion:"", haptics:""}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
 const CAL_KINDS = ["morning","caffeine","evening","winddown"];
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
@@ -71,6 +71,7 @@ function normalize(d){
   s.firstWin = oneOf(s.firstWin, ["done","skipped"], null); s.installHint = oneOf(s.installHint, ["hidden"], null);
   { const c = obj(s.cal); s.cal = s.cal==null ? null : {kinds:(Array.isArray(c.kinds)?c.kinds:[]).filter(x=>CAL_KINDS.includes(x)), at:KEY_RE.test(c.at)?c.at:null}; }
   s.calHint = oneOf(s.calHint, ["hidden"], null); if (!KEY_RE.test(s.debtFrom)) s.debtFrom = null;
+  s.motion = oneOf(s.motion, ["","reduce"], ""); s.haptics = oneOf(s.haptics, ["","off"], "");
   // Profiles made before the first-win step skip it.
   if (src.start && !("firstWin" in src)) s.firstWin = "skipped";
   const seen = new Set();
@@ -248,10 +249,10 @@ const ICON = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Haptic tap where supported (Android); a silent no-op on iOS.
-const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} };
+const haptic = p => { if (S && S.settings.haptics === "off") return; try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} };
 let toastT;
 function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),2600); }
-function applyTheme(){ const th=S.settings.theme; if(th) document.documentElement.dataset.theme=th; else delete document.documentElement.dataset.theme;
+function applyTheme(){ document.documentElement.classList.toggle("rm", S.settings.motion === "reduce"); const th=S.settings.theme; if(th) document.documentElement.dataset.theme=th; else delete document.documentElement.dataset.theme;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ if(!m.dataset.media) m.dataset.media=m.media; m.media = th ? (m.content==="#121915")===(th==="dark") ? "all" : "not all" : m.dataset.media; }); }
 const PHASES = [{n:1,weeks:[1,4]},{n:2,weeks:[5,8]},{n:3,weeks:[9,12]}];
 const phaseOf = w => PHASES.find(p=>w>=p.weeks[0]&&w<=p.weeks[1]);
@@ -381,7 +382,7 @@ function downloadCal(){
 }
 document.addEventListener("click", e => {
   if (e.target.closest("#calAdd")) downloadCal();
-  if (e.target.closest("[data-calgo]")){ show("plan"); setTimeout(() => $("#calCard").scrollIntoView({block:"start", behavior: reduce ? "auto" : "smooth"}), 50); }
+  if (e.target.closest("[data-calgo]")){ show("plan"); setTimeout(() => $("#calCard").scrollIntoView({block:"start", behavior: reduceMotion() ? "auto" : "smooth"}), 50); }
   if (e.target.closest("[data-calhide]")){ S.settings.calHint = "hidden"; save(); renderToday(); }
 });
 // Install guidance: iOS has no install prompt (Share → Add to Home Screen); Android/Chrome fires beforeinstallprompt.
@@ -471,7 +472,7 @@ function renderToday(){
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
-  if (scoreEl.textContent !== String(sc.score) && scoreEl.dataset.ready && !reduce){ scoreEl.classList.remove("flash"); void scoreEl.offsetWidth; scoreEl.classList.add("flash"); }
+  if (scoreEl.textContent !== String(sc.score) && scoreEl.dataset.ready && !reduceMotion()){ scoreEl.classList.remove("flash"); void scoreEl.offsetWidth; scoreEl.classList.add("flash"); }
   scoreEl.textContent = sc.score; scoreEl.dataset.ready = "1";
   $("#ringFill").style.strokeDashoffset = 414.7*(1-sc.score/100);
   $("#ringWrap").setAttribute("aria-label", t("calm_score_aria",{n:sc.score}));
@@ -616,7 +617,9 @@ function renderBreathe(){
 }
 $("#presets").onclick = e => { const b=e.target.closest("[data-p]"); if(!b||bRun) return; bPreset=PRESETS.find(p=>p.id===b.dataset.p); renderBreathe(); };
 $("#durSeg").onclick = e => { const b=e.target.closest("[data-d]"); if(!b||bRun) return; bDur=+b.dataset.d; renderBreathe(); };
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Reduced motion: the phone's setting, or the in-app one (Plan → Settings). html.rm mirrors the CSS media rule.
+const sysReduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = () => sysReduce.matches || (S && S.settings.motion === "reduce");
 function stopBreath(done){
   clearTimeout(bRun?.t); clearInterval(bRun?.iv);
   const secs = bRun ? Math.round((Date.now()-bRun.start)/1000) : 0; bRun=null;
@@ -636,9 +639,9 @@ $("#bStart").onclick = () => {
     if (Date.now()-bRun.start >= bDur*1000) return stopBreath(true);
     const [word,sec,scale] = bPreset.steps[bRun.i % bPreset.steps.length]; bRun.i++;
     $("#cue").textContent = t(word);
-    orb.style.transition = reduce ? "none" : `transform ${sec}s ease-in-out`;
+    orb.style.transition = reduceMotion() ? "none" : `transform ${sec}s ease-in-out`;
     orb.style.transform = `scale(${scale})`;
-    if (navigator.vibrate) try{navigator.vibrate(30);}catch(e){}
+    haptic(30);
     bRun.t = setTimeout(step, sec*1000);
   };
   bRun.iv = setInterval(()=>{ if(bRun){ const left=Math.max(0,bDur-Math.floor((Date.now()-bRun.start)/1000)); $("#cueTime").textContent=t("left",{t:Math.floor(left/60)+":"+pad(left%60)}); } },500);
@@ -649,8 +652,19 @@ $("#bStart").onclick = () => {
 const last = a => a[a.length-1];
 function avg(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; }
 function series(field, src){ return Object.keys(src).sort().map(k=>[k, field(src[k])]).filter(p=>p[1]!=null&&!isNaN(p[1])); }
-function lineChart(svg, pts, {lowerBetter=true, unit=""}={}){
+// A spoken summary for a chart: first and latest value, time span, change and whether it is going the good way.
+function chartSummary(title, pts, unit, lowerBetter){
+  if (pts.length < 2) return t("ch_sum_none", {title});
+  const a = pts[0][1], b = last(pts)[1], dv = b - a, wks = Math.max(1, Math.round((parseKey(last(pts)[0]) - parseKey(pts[0][0])) / 6048e5));
+  const u = String(unit||"").trim(), f = v => fmtNum(Math.round(v*10)/10);
+  if (Math.abs(dv) < 0.05) return tidy(t("ch_sum_flat", {title, v:f(b), u, w:wks}));
+  const good = lowerBetter ? dv < 0 : dv > 0;
+  return tidy(t("ch_sum", {title, a:f(a), b:f(b), u, w:wks, dir:t(dv < 0 ? "ch_down" : "ch_up", {v:f(Math.abs(dv)), u}), way:t(good ? "ch_good" : "ch_watch")}));
+}
+const tidy = x => x.replace(/\s+/g, " ").replace(/ ([,.])/g, "$1");
+function lineChart(svg, pts, {lowerBetter=true, unit="", title=""}={}){
   const W=320,H=170,P=28; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label", chartSummary(title, pts, unit, lowerBetter));
   if (pts.length<2){ svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="13">${esc(t("need2"))}</text>`; return; }
   const xs=pts.map(p=>parseKey(p[0]).getTime()), ys=pts.map(p=>p[1]);
   let lo=Math.min(...ys), hi=Math.max(...ys); if(lo===hi){lo-=1;hi+=1;} const pd=(hi-lo)*.15; lo-=pd; hi+=pd;
@@ -669,7 +683,7 @@ function spark(title, pts, unit, lowerBetter){
   if (pts.length>=2){ const dv=last(pts)[1]-pts[0][1]; const good = lowerBetter? dv<=0 : dv>=0; chip = good?"":"amber"; delta = Math.abs(dv)<0.05 ? t("no_change") : t("since_start",{arrow:dv>0?"▲":"▼",v:Math.abs(dv).toFixed(1)+" "+unit}); }
   const W=140,H=40; let path="";
   if (pts.length>=2){ const ys=pts.map(p=>p[1]); let lo=Math.min(...ys),hi=Math.max(...ys); if(lo===hi){lo--;hi++;} path=ys.map((v,i)=>(i?"L":"M")+(4+(W-8)*i/(ys.length-1)).toFixed(1)+" "+(4+(H-8)*(1-(v-lo)/(hi-lo))).toFixed(1)).join(""); }
-  return `<div class="card" style="margin:0"><div class="small muted">${title}</div><div class="bigval">${pts.length?last(pts)[1]:"–"}<span class="small muted"> ${pts.length?unit:""}</span></div><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${delta?`<span class="chip ${chip}">${delta}</span>`:`<span class="small muted">${t("not_enough")}</span>`}</div>`;
+  return `<div class="card" style="margin:0"><div class="small muted">${title}</div><div class="bigval">${pts.length?last(pts)[1]:"–"}<span class="small muted"> ${pts.length?unit:""}</span></div><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(chartSummary(title, pts, unit, lowerBetter))}"><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${delta?`<span class="chip ${chip}">${delta}</span>`:`<span class="small muted">${t("not_enough")}</span>`}</div>`;
 }
 // HRV/RHR come from weekly entries and daily syncs; a weekly entry wins on the same date.
 function healthSeries(f){ const m = {}; for (const [k,d] of Object.entries(S.days)) if (d.health && d.health[f]!=null) m[k]=d.health[f]; for (const [k,w] of Object.entries(S.weekly)) if (w[f]!=null) m[k]=w[f]; return Object.keys(m).sort().map(k=>[k,m[k]]); }
@@ -730,7 +744,7 @@ function renderProgress(){
   const stress = series(d=>d.checkin&&d.checkin.stress, S.days), sleep = series(d=>d.checkin&&d.checkin.sleep, S.days);
   $("#sparkGrid").innerHTML = spark(t("sp_waist"),waist,L.u,true)+spark(t("sp_weight"),weight,W.u,true)+spark(t("sp_hrv"),hrv,"ms",false)+spark(t("sp_rhr"),rhr,"bpm",true);
   $("#chWaistTitle").textContent = t("ch_waist",{u:L.u});
-  lineChart($("#chWaist"),waist,{unit:" "+L.u}); lineChart($("#chStress"),stress); lineChart($("#chSleep"),sleep,{lowerBetter:false,unit:" "+t("u_h")});
+  lineChart($("#chWaist"),waist,{unit:" "+L.u, title:t("sp_waist")}); lineChart($("#chStress"),stress,{title:t("ch_stress")}); lineChart($("#chSleep"),sleep,{lowerBetter:false,unit:" "+t("u_h"), title:t("ch_sleep")});
   const h=S.settings.height, wcm = series(m=>m.waist, S.weekly);
   $("#whtr").textContent = h&&wcm.length ? t("whtr",{v:(last(wcm)[1]/h).toFixed(2)}) : t("whtr_add");
   if (S.settings.start){
@@ -786,6 +800,7 @@ function renderPlan(){
   <details><summary>${t("doc_doctor_title")}</summary>${t("doc_doctor_html")}</details>`;
   renderStackCard();
   $("#setLang").innerHTML = LANGS.map(l=>`<option value="${l}" ${l===lang()?"selected":""}>${(I18N[l]||{}).lang_name||l}</option>`).join("");
+  $("#setMotion").value = s.motion; $("#setHaptics").value = s.haptics;
   $("#setTheme").value = s.theme; $("#setStart").value=s.start||""; $("#setTier2").checked=s.tier2;
   $("#setFlags").innerHTML = `<div class="small muted" style="margin-top:12px">${t("safety_screen")}</div>`+flagsHTML(s.flags, s.sex);
 }
@@ -794,6 +809,8 @@ document.addEventListener("change", e => {
   const el=e.target;
   if (el.dataset.flag && el.closest("#setFlags")){ S.settings.flags[el.dataset.flag]=el.checked; save(); renderAll(); }
   if (el.id==="setTheme"){ S.settings.theme=el.value; save(); applyTheme(); }
+  if (el.id==="setMotion"){ S.settings.motion=el.value; save(); applyTheme(); }
+  if (el.id==="setHaptics"){ S.settings.haptics=el.value; save(); if (!el.value) haptic(12); }
   if (el.id==="setLang"){ S.settings.lang=el.value; save(); applyI18n(); renderAll(); }
   if (el.id==="setStart" && el.value){ S.settings.start=el.value; save(); renderAll(); }
   if (el.id==="setTier2"){ S.settings.tier2=el.checked; save(); renderAll(); toast(t(el.checked ? (weekOf(todayKey())>=5 ? "toast_tier2_on" : "toast_tier2_wk5") : "toast_tier2_off")); }
@@ -943,7 +960,7 @@ function syncFromHash(){
 /* ---------- nav ---------- */
 function show(tab){
   const cur = document.querySelector("nav.tabs [aria-selected=true]");
-  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduce) {
+  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduceMotion()) {
     // A transition can be cancelled (e.g. the phone rotates mid-fade); the tab must still switch.
     const vt = document.startViewTransition(() => showNow(tab));
     vt.ready.catch(() => {}); vt.finished.catch(() => {});

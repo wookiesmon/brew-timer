@@ -178,3 +178,5 @@ button{transition:transform .12s ease}
 .flash{animation:flash .9s ease-out}
 .ico{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:6px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation-duration:0s!important}::view-transition-old(root),::view-transition-new(root){animation:none}}
+/* In-app "Reduce motion" (Plan → Settings) mirrors the phone setting. */
+html.rm *{transition:none!important;animation-duration:0s!important}html.rm::view-transition-old(root),html.rm::view-transition-new(root){animation:none}

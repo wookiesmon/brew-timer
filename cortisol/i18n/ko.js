@@ -412,6 +412,11 @@
   debt_empty: "3일 밤 수면을 기록하면(체크인 또는 건강 앱) 추정치를 볼 수 있어요.",
   debt_aria: "수면 부채 약 {h}시간 (20시간 기준)", debt_reset_done: "새로 시작: 이전 밤은 더 이상 계산하지 않아요.",
 
+  /* 접근성 */
+  motion: "움직임", motion_sys: "시스템 설정", motion_reduce: "줄이기", haptics: "진동", haptics_on: "켜기", haptics_off: "끄기",
+  ch_sum: "{title}: {w}주 동안 {a}에서 {b} {u}, {dir}, {way}.", ch_sum_flat: "{title}: {w}주 동안 {v} {u}로 유지.",
+  ch_sum_none: "{title}: 아직 기록이 부족해요.", ch_down: "{v} {u} 감소", ch_up: "{v} {u} 증가", ch_good: "좋은 방향이에요", ch_watch: "지켜볼 만해요",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "시간"
 };

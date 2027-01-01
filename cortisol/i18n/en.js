@@ -413,6 +413,11 @@
   debt_empty: "Log your sleep for 3 nights (Check-in or Apple Health) to see an estimate.",
   debt_aria: "Sleep debt about {h} hours out of a 20-hour scale", debt_reset_done: "Fresh start: earlier nights are no longer counted.",
 
+  /* accessibility */
+  motion: "Motion", motion_sys: "Match system", motion_reduce: "Reduce", haptics: "Vibration", haptics_on: "On", haptics_off: "Off",
+  ch_sum: "{title}: {a} to {b} {u} over {w} weeks, {dir}, {way}.", ch_sum_flat: "{title}: steady at {v} {u} over {w} weeks.",
+  ch_sum_none: "{title}: not enough entries yet.", ch_down: "down {v} {u}", ch_up: "up {v} {u}", ch_good: "going the right way", ch_watch: "worth watching",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

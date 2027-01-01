@@ -193,6 +193,41 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     check("offline app stays under the 480 KB budget", shell.bytes < 480 * 1024, Math.round(shell.bytes / 1024) + " KB");
     await fctx.close();
 
+    // 10c. Accessibility: charts have spoken summaries; in-app Reduce motion and Vibration off
+    const actx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US" });
+    const ap = await actx.newPage();
+    const aStart = new Date(); aStart.setDate(aStart.getDate() - 21);
+    const aDays = {}, aWeekly = {};
+    for (let i = 0; i <= 21; i += 3) { const d = new Date(aStart); d.setDate(d.getDate() + i); aDays[ymd(d)] = { done: {}, checkin: { stress: 7 - Math.round(i / 7), sleep: 6 + i / 21 } }; }
+    const w0 = new Date(aStart), w3 = new Date(aStart); w3.setDate(w3.getDate() + 21);
+    aWeekly[ymd(w0)] = { waist: 95 }; aWeekly[ymd(w3)] = { waist: 93 };
+    await ap.addInitScript(([st, d, w]) => {
+      window.__vib = 0; try { Object.defineProperty(navigator, "vibrate", { value: () => { window.__vib++; return true; }, configurable: true }); } catch (e) {}
+      if (!localStorage.getItem("ebb.v1")) localStorage.setItem("ebb.v1", JSON.stringify({ settings: { start: st, lang: "en", firstWin: "done", units: "metric" }, days: d, weekly: w, pss: {}, breath: [], stack: [] }));
+    }, [ymd(aStart), aDays, aWeekly]);
+    await ap.goto(URL);
+    await ap.click("nav [data-tab=progress]");
+    await ap.waitForFunction(() => document.querySelector("#chStress") && document.querySelector("#chStress").getAttribute("aria-label"));
+    const chLabels = await ap.evaluate(() => ({ stress: document.querySelector("#chStress").getAttribute("aria-label"), sleep: document.querySelector("#chSleep").getAttribute("aria-label"), role: document.querySelector("#chStress").getAttribute("role"), sparks: [...document.querySelectorAll("svg.spark")].map((x) => x.getAttribute("aria-label") || "") }));
+    check("stress chart has a spoken summary (down, right way)", chLabels.role === "img" && /^Stress.*: 7 to 4 over 3 weeks, down 3, going the right way\.$/.test(chLabels.stress), chLabels.stress);
+    check("sleep chart summary says up and the right way", /up .*right way/.test(chLabels.sleep), chLabels.sleep);
+    check("every sparkline has a summary; empty ones say so", chLabels.sparks.length === 4 && chLabels.sparks.every((x) => x.length > 10) && chLabels.sparks.some((x) => /not enough/.test(x)), chLabels.sparks.join(" | "));
+    await ap.click("nav [data-tab=plan]");
+    await ap.waitForSelector("#setMotion", { state: "visible" });
+    check("Motion and Vibration settings have labels", await ap.evaluate(() => ["setMotion", "setHaptics"].every((id) => document.querySelector(`label[for=${id}]`) && document.querySelector(`label[for=${id}]`).textContent.trim())));
+    await ap.selectOption("#setMotion", "reduce");
+    check("Reduce motion turns on html.rm and is saved", await ap.evaluate(() => document.documentElement.classList.contains("rm") && JSON.parse(localStorage.getItem("ebb.v1")).settings.motion === "reduce"));
+    check("with Reduce motion, transitions are off", await ap.evaluate(() => getComputedStyle(document.querySelector(".btn")).transitionDuration.split(",").every((x) => parseFloat(x) === 0)));
+    await ap.selectOption("#setHaptics", "off");
+    await ap.click("nav [data-tab=today]");
+    await ap.waitForSelector(".habit", { state: "visible" });
+    await ap.evaluate(() => { window.__vib = 0; });
+    await ap.click(".habit");
+    check("Vibration off: tapping a habit doesn't vibrate", await ap.evaluate(() => window.__vib === 0));
+    await ap.reload();
+    check("motion setting survives a reload", await ap.evaluate(() => document.documentElement.classList.contains("rm")));
+    await actx.close();
+
     // 11. Store readiness: manifest fields, privacy page, shortcuts
     const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
     const sp = await sctx.newPage();
