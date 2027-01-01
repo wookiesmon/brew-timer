@@ -5,7 +5,7 @@ A living benchmark. The Living Bot re-reads this file at the start of every run,
 **Scale:** 1 = missing or far behind · 2 = basic · 3 = on par with a typical indie app · 4 = on par with 1M+ apps · 5 = a reason people pick Ebb over them.
 **BUILD-NOW** = offline, no network, vanilla JS, no new dependencies (the bot may build it). **OWNER** = needs money, accounts, a store, a backend or a legal sign-off (goes to BACKLOG → Gated).
 
-*Baseline scored 2026-12-24 against v4. Last update 2026-12-31 (Thu: UI polish & speed). Total 29/50.*
+*Baseline scored 2026-12-24 against v4. Last update 2027-01-01 (Fri: accessibility). Total 30/50.*
 
 ## Scores
 
