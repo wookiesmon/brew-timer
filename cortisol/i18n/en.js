@@ -355,7 +355,7 @@
   les8_t: "Caffeine's long tail", les8_b: "About half of a coffee's caffeine is still in your body 5–6 hours later, which can make deep sleep lighter.", les8_d: "Have your last caffeine by the time on your Today list.",
   les9_t: "Alcohol and sleep", les9_b: "Alcohol can help you fall asleep but breaks up the second half of the night and leaves you more stressed the next day.", les9_d: "Swap tonight's drink for sparkling water or tea.",
   les10_t: "Measure the right way", les10_b: "Waist changes are small week to week. Measure at the same time and spot, after a normal breath out.", les10_d: "Put your measuring day in your calendar.",
-  les11_t: "Zone 2, explained", les11_b: "Zone 2 is a pace where you can talk but not sing. It builds fat-burning fitness and is gentle on stress.", les11_d: "Walk briskly enough that singing would be hard.",
+  les11_t: "Zone 2, explained", les11_b: "Zone 2 is a pace where you can talk but not sing. It trains your body to use fat for fuel and is gentle on stress.", les11_d: "Walk briskly enough that singing would be hard.",
   les12_t: "Strength after 40", les12_b: "Muscle fades with age unless you use it. Two or three strength sessions a week protect it and support your metabolism.", les12_d: "Do one set of squats today.",
   les13_t: "Intervals, not every day", les13_b: "Short hard efforts work well on visceral fat, but too many add stress. One or two a week is plenty.", les13_d: "Swap a hard session for Zone 2 if you slept badly.",
   les14_t: "Light at night", les14_b: "Bright evening light delays your body clock. Dim, warm lighting helps your body get ready for sleep.", les14_d: "Switch to lamps after dinner.",

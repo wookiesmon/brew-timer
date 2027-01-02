@@ -13,3 +13,4 @@
 - 2026-12-30: v10, daily run. Sleep debt on Progress and in the morning briefing. Smoke test 63/63.
 - 2026-12-31: v11, daily run. Fonts bundled; no outside requests on load; offline-size budget. Smoke test 68/68.
 - 2027-01-01: v12, daily run. Motion and Vibration settings; spoken chart summaries. Smoke test 76/76.
+- 2027-01-02: v13, daily run. Spanish; translation guard for every language. Smoke test 90/90.

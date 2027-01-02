@@ -41,3 +41,8 @@ The Living Bot adds a dated entry each run (see `LIVING_BOT.md`, step 4). Full f
 ## 2027-01-01
 - **Accessible charts.** Chart guidance converges on one named graphic (`role="img"` + label) with a one-to-two-sentence summary for simple charts, plus a data table for complex ones; ARIA support in SVG is still uneven, so the summary text matters most. https://design.morningstar.com/systems/data-visualization/guidelines/accessibility · https://apexcharts.com/blog/charting-library-accessibility-audit/ · https://sarasoueidan.com/blog/accessible-data-charts-for-khan-academy-2018-annual-report/ *Fit: high.* Shipped spoken summaries on all charts.
 - **Safety watch:** only male-enhancement recalls (10 Day Forecast, Class I, 1 Dec 2026). Nothing in Ebb's catalog; no change. https://www.hmpgloballearningnetwork.com/site/pln/news/dietary-supplement-10-day-forecast-recalled-due-cross-contamination
+
+## 2027-01-02
+- **Spanish.** Third launch market (US Hispanic first, then Latin America). Localized apps report ~2x downloads per localized country (see Content row). Shipped `es` end to end; native review list in research/12-spanish-review.md.
+- **Wording rule check:** the new claim scan found "fat-burning fitness" in the English Zone 2 lesson; reworded to "trains your body to use fat for fuel".
+- **Safety watch:** no new supplement warnings since 2027-01-01 (only male-enhancement recalls, not in the catalog).

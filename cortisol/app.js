@@ -3,10 +3,10 @@
 "use strict";
 /* ---------- i18n ---------- */
 const I18N = window.EBB_I18N || {};
-const LANGS = ["en","ko"]; // add "es" here once i18n/es.js exists
+const LANGS = ["en","ko","es"];
 function detectLang(){ const n=(navigator.language||"en").toLowerCase(); return LANGS.find(l=>n.startsWith(l)) || "en"; }
 function lang(){ return (S && LANGS.includes(S.settings.lang)) ? S.settings.lang : detectLang(); }
-function locale(){ const l=lang(); if (l==="ko") return "ko-KR"; const n=navigator.language||""; return n.toLowerCase().startsWith(l) ? n : (l==="en"?"en-US":l); }
+function locale(){ const l=lang(); if (l==="ko") return "ko-KR"; const n=navigator.language||""; return n.toLowerCase().startsWith(l) ? n : ({en:"en-US", es:"es-US"}[l] || l); }
 function t(k, v){
   let s = (I18N[lang()]||{})[k]; if (s==null) s = (I18N.en||{})[k]; if (s==null) return k;
   return v ? s.replace(/\{(\w+)\}/g, (m,n) => n in v ? v[n] : m) : s;
@@ -106,7 +106,7 @@ function sched(){
   return {wake, bed, sleepH:(wake+1440-bed)/60, caf:Math.max(wake+240, bed-600), dim:bed-90, mg:bed-60, kitchen,
     lightBy:wake+60, dinner, windowH:Math.max(0,(lastMeal-firstMeal)/60), dayStart:Math.max(0, wake-180)};
 }
-const imperial = () => S.settings.units ? S.settings.units==="imperial" : lang()==="en" && /-US$/i.test(navigator.language||"en-US");
+const imperial = () => S.settings.units ? S.settings.units==="imperial" : ["en","es"].includes(lang()) && /-US$/i.test(navigator.language||"en-US");
 const LEN = () => imperial() ? {u:t("u_in"), f:2.54} : {u:t("u_cm"), f:1};
 const WT = () => imperial() ? {u:t("u_lb"), f:0.45359237} : {u:t("u_kg"), f:1};
 const toDisp = (v, U) => v==null ? null : Math.round(v/U.f*10)/10;
@@ -985,7 +985,7 @@ const STEPS = ["welcome","you","day","move","wear","safety","plan"];
 function wizard(edit){
   const d = JSON.parse(JSON.stringify(S.settings));
   if (!d.lang) d.lang = detectLang();
-  if (!d.units) d.units = d.lang==="en" && /-US$/i.test(navigator.language||"en-US") ? "imperial" : "metric";
+  if (!d.units) d.units = ["en","es"].includes(d.lang) && /-US$/i.test(navigator.language||"en-US") ? "imperial" : "metric";
   W_ = {edit, i:0, d, adult:edit, trainSet:edit, start:S.settings.start||todayKey(), waist:null, weight:null};
   $("#onboard").classList.add("on"); drawStep();
 }

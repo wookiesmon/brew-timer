@@ -27,7 +27,31 @@ function serve() {
 }
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 
+// Every language must match English key-for-key, with the same {placeholders} and HTML tags, and no medical-claim wording.
+function i18nChecks() {
+  const vm = require("vm"), ctx = { window: {} }; vm.createContext(ctx);
+  const dir = path.join(ROOT, "cortisol", "i18n");
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".js")).sort((x, y) => (x.split(".").length - y.split(".").length) || x.localeCompare(y))) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
+  const all = ctx.window.EBB_I18N, en = all.en; // main files (en.js) load first, then catalog.* and sync.* add to them
+  const ph = (v) => (String(v).match(/\{\w+\}/g) || []).sort().join(","), tags = (v) => (String(v).match(/<\/?[a-z][a-z0-9]*/gi) || []).map((x) => x.toLowerCase()).sort().join(",");
+  const banned = { en: /\bcures?\b|burns? (belly )?fat|fat[- ]burning|lowers? cortisol|reduces? cortisol/i, ko: /완치|지방을 태|지방 연소|코르티솔을 (낮|줄)/, es: /\bcura(r|n)?\b|quema(r|n)? (la )?grasa|(baja|bajar|reduce|reducir|disminuye) (el|tu) cortisol/i };
+  for (const l of Object.keys(all).filter((x) => x !== "en")) {
+    const d = all[l], missing = Object.keys(en).filter((k) => !(k in d)), extra = Object.keys(d).filter((k) => !(k in en));
+    check(`${l}: every English key is translated`, missing.length === 0 && extra.length === 0, (missing.slice(0, 5).join(",") + (extra.length ? " extra:" + extra.slice(0, 5).join(",") : "")) || Object.keys(d).length + " keys");
+    const badPh = Object.keys(en).filter((k) => k in d && ph(en[k]) !== ph(d[k]));
+    check(`${l}: {placeholders} match English`, badPh.length === 0, badPh.slice(0, 5).join(","));
+    const badTags = Object.keys(en).filter((k) => k in d && tags(en[k]) !== tags(d[k]));
+    check(`${l}: HTML tags match English`, badTags.length === 0, badTags.slice(0, 5).join(","));
+  }
+  for (const l of Object.keys(all)) {
+    const re = banned[l]; if (!re) { check(`${l}: has a claim-wording rule`, false); continue; }
+    const hits = Object.entries(all[l]).filter(([, v]) => re.test(v)).map(([k]) => k);
+    check(`${l}: no medical-claim wording`, hits.length === 0, hits.slice(0, 5).join(","));
+  }
+}
+
 (async () => {
+  i18nChecks();
   const srv = await serve();
   const URL = `http://localhost:${srv.address().port}/cortisol/`;
   const browser = await chromium.launch();
@@ -227,6 +251,20 @@ const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, 
     await ap.reload();
     check("motion setting survives a reload", await ap.evaluate(() => document.documentElement.classList.contains("rm")));
     await actx.close();
+
+    // 10d. Spanish: a US Spanish phone gets Spanish text, imperial units and lang="es"
+    const ectx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "es-US" });
+    const ep = await ectx.newPage();
+    await ep.goto(URL);
+    check("es-US phone opens in Spanish", await ep.evaluate(() => document.documentElement.lang === "es"));
+    const langPicks = await ep.evaluate(() => [...document.querySelectorAll("[data-k=lang], [data-lang], .picks button")].map((b) => b.textContent.trim()).filter((x) => /English|한국어|Español/.test(x)));
+    check("onboarding offers English, 한국어 and Español", ["English", "한국어", "Español"].every((x) => langPicks.includes(x)), langPicks.join(","));
+    const untranslated = await ep.evaluate(() => [...document.querySelectorAll("[data-i18n]")].filter((el) => el.offsetParent && el.textContent.trim() && el.textContent.trim() === (window.EBB_I18N.en[el.dataset.i18n] || "").trim() && /[a-z]{4,}/i.test(el.textContent) && window.EBB_I18N.es[el.dataset.i18n] !== window.EBB_I18N.en[el.dataset.i18n]).map((el) => el.dataset.i18n));
+    check("no visible English left on the first Spanish screen", untranslated.length === 0, untranslated.slice(0, 5).join(","));
+    check("Spanish US defaults to imperial units", await ep.evaluate(() => typeof imperial === "function" ? imperial() : null) === true);
+    const privEs = await (await ep.request.get(URL + "privacy.html")).text();
+    check("privacy page has a Spanish section that keeps the disclaimer", privEs.includes('id="es"') && privEs.includes("no es una prueba de cortisol"));
+    await ectx.close();
 
     // 11. Store readiness: manifest fields, privacy page, shortcuts
     const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "en-US", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
