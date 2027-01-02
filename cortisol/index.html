@@ -11,11 +11,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ebb">
 <link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ebb — calm habits, healthier waistline">
+<meta property="og:description" content="A free, private 12-week habit plan for stress recovery and a healthier waistline. No account, no ads, works offline.">
+<meta property="og:image" content="https://wookiesmon.github.io/brew-timer/cortisol/og.jpg">
+<meta property="og:url" content="https://wookiesmon.github.io/brew-timer/cortisol/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -32,6 +37,17 @@
       <button class="btn line" id="obBack"></button>
       <button class="btn" id="obNext"></button>
     </div>
+  </div>
+</div>
+
+<!-- Share card -->
+<div class="overlay" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="wrap" style="padding-top:calc(16px + env(safe-area-inset-top))">
+    <div class="spread"><h2 id="shTitle" data-i18n="share_week"></h2><button class="btn line" id="shClose" data-i18n="close"></button></div>
+    <p class="small muted" data-i18n="share_lead"></p>
+    <img id="shImg" alt="" style="width:100%;border-radius:20px;box-shadow:var(--shadow);display:block">
+    <label class="flag" style="margin-top:12px"><input type="checkbox" id="shWaist"> <span class="small" data-i18n="share_incl_waist"></span></label>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="shShare" data-i18n="share_btn"></button><button class="btn ghost" id="shSave" data-i18n="share_save"></button></div>
   </div>
 </div>
 
@@ -89,6 +105,11 @@
   </div>
   <div class="card warn" id="checkpointCard" style="display:none"></div>
 
+  <div id="installCard"></div>
+  <div id="calHintCard"></div>
+  <div id="helpCard"></div>
+  <div id="lessonCard"></div>
+
   <div class="card" id="checkinCard">
     <div class="spread"><div><b data-i18n="checkin_q"></b><div class="small muted" id="checkinSummary"></div></div><button class="btn ghost" data-go="checkin" data-mode="daily" data-i18n="check_in"></button></div>
   </div>
@@ -139,6 +160,7 @@
 <section class="view" id="v-breathe" aria-labelledby="tBreathe">
   <header class="top"><div class="eyebrow" data-i18n="br_eyebrow"></div><h1 id="tBreathe" data-i18n="br_title"></h1>
   <p class="small muted" style="margin:4px 0 0" data-i18n="br_lead"></p></header>
+  <div id="firstWin"></div>
   <div class="presets" id="presets" style="margin-top:14px"></div>
   <div class="card">
     <div id="tension"></div>
@@ -152,9 +174,11 @@
 <!-- PROGRESS -->
 <section class="view" id="v-progress" aria-labelledby="tProg">
   <header class="top"><div class="eyebrow" data-i18n="pr_eyebrow"></div><h1 id="tProg" data-i18n="pr_title"></h1></header>
+  <button class="btn block" id="shareWeek" style="margin-top:12px" data-i18n="share_week"></button>
   <div class="grid2" id="sparkGrid" style="margin-top:12px"></div>
   <div class="card"><div class="spread"><h3 id="chWaistTitle"></h3><span class="chip sand" id="whtr"></span></div><svg class="chart" id="chWaist"></svg></div>
   <div class="card"><h3 data-i18n="ch_stress"></h3><svg class="chart" id="chStress"></svg></div>
+  <div class="card" id="debtCard"></div>
   <div class="card"><h3 data-i18n="ch_sleep"></h3><svg class="chart" id="chSleep"></svg></div>
   <div class="card"><h3 data-i18n="habits_title"></h3><div class="small muted" data-i18n="habits_lead"></div><div class="heat" id="heat"></div></div>
   <div id="insights"></div>
@@ -165,6 +189,7 @@
 <section class="view" id="v-plan" aria-labelledby="tPlan">
   <header class="top"><div class="eyebrow" data-i18n="plan_eyebrow"></div><h1 id="tPlan" data-i18n="plan_title"></h1></header>
   <div id="phaseCard" class="card soft"></div>
+  <div id="calCard" class="card"></div>
   <div id="stackCard" class="card"></div>
   <div class="card"><h3 data-i18n="week_by_week"></h3><div id="weeks"></div></div>
   <div class="card" id="planDocs"></div>
@@ -176,12 +201,19 @@
       <div><label class="f" for="setTheme" data-i18n="theme"></label>
         <select id="setTheme"><option value="" data-i18n="theme_sys"></option><option value="light" data-i18n="theme_light"></option><option value="dark" data-i18n="theme_dark"></option></select></div>
     </div>
+    <div class="grid2">
+      <div><label class="f" for="setMotion" data-i18n="motion"></label>
+        <select id="setMotion"><option value="" data-i18n="motion_sys"></option><option value="reduce" data-i18n="motion_reduce"></option></select></div>
+      <div><label class="f" for="setHaptics" data-i18n="haptics"></label>
+        <select id="setHaptics"><option value="" data-i18n="haptics_on"></option><option value="off" data-i18n="haptics_off"></option></select></div>
+    </div>
     <label class="f" for="setStart" data-i18n="f_start"></label><input type="date" id="setStart">
     <label class="flag" style="margin-top:12px"><input type="checkbox" id="setTier2"> <span data-i18n="tier2_cleared"></span></label>
     <div id="setFlags"></div>
     <div class="grid2" style="margin-top:14px"><button class="btn line" id="exp" data-i18n="export"></button><button class="btn line" id="impBtn" data-i18n="import"></button></div>
     <input type="file" id="imp" accept=".json,application/json" hidden>
     <button class="btn danger block" id="reset" style="margin-top:10px" data-i18n="erase"></button>
+    <p class="small" style="margin:14px 0 0"><a href="privacy.html" style="color:var(--primary-strong)" data-i18n="privacy_link"></a></p>
   </div>
 </section>
 </div>
@@ -197,10 +229,13 @@
 
 <script src="i18n/en.js"></script>
 <script src="i18n/ko.js"></script>
+<script src="i18n/es.js"></script>
 <script src="i18n/catalog.en.js"></script>
 <script src="i18n/catalog.ko.js"></script>
+<script src="i18n/catalog.es.js"></script>
 <script src="i18n/sync.en.js"></script>
 <script src="i18n/sync.ko.js"></script>
+<script src="i18n/sync.es.js"></script>
 <script src="data/catalog.js"></script>
 <script src="app.js"></script>
 </body>

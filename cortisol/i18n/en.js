@@ -337,6 +337,87 @@
   back_easy: "Easy days: the 2-minute version of any habit counts in full until the day after tomorrow.",
   toast_resumed: "Welcome back. Three easy days start now.", toast_paused: "Clock paused. You're back on day {d}.",
 
+  /* daily lesson & share card */
+  app_name: "Ebb",
+  lesson_eyebrow: "Today's 30-second lesson", lesson_try: "Try today:", lesson_done: "Got it", lesson_read: "Lesson read: {t}",
+  share_week: "Share my week", share_title: "My week", share_days: "Showed up {n} of 7 days", share_score: "Average Calm Score {n}",
+  share_resets: "{n} breathing resets", share_habits: "{n}% of the plan done", share_waist: "{v} off my waist",
+  share_incl_waist: "Include my waist change", share_btn: "Share", share_save: "Save image",
+  share_foot: "Free · private · works offline", share_fail: "Sharing isn't available here. Use Save image instead.",
+  share_lead: "A picture of your week to post or send. Nothing is uploaded.",
+  les1_t: "Your stress rhythm", les1_b: "Cortisol naturally peaks soon after waking and falls through the day. Morning light, a fixed wake time and a calm evening help that curve stay on track.", les1_d: "Get outside within an hour of waking.",
+  les2_t: "Why the same wake time", les2_b: "A consistent wake time anchors your body clock more than a consistent bedtime. Weekends count too.", les2_d: "Keep tomorrow's alarm within 30 minutes of today's.",
+  les3_t: "Sleep is a waistline habit", les3_b: "In a Mayo Clinic trial, two weeks of short sleep added belly fat even without much weight change.", les3_d: "Start winding down 90 minutes before lights-out.",
+  les4_t: "The long exhale", les4_b: "Breathing out longer than you breathe in slows your heart and settles your nervous system within about a minute.", les4_d: "Do one Quick reset before your next meeting.",
+  les5_t: "Protein at breakfast", les5_b: "Protein keeps you full longer and helps protect muscle while you lose fat. Most people eat too little of it in the morning.", les5_d: "Add eggs, Greek yogurt or tofu to breakfast.",
+  les6_t: "Walk after meals", les6_b: "A 10-minute walk after eating blunts the rise in blood sugar more than the same walk at another time.", les6_d: "Walk for 10 minutes after lunch.",
+  les7_t: "Fiber is your ally", les7_b: "Soluble fiber (oats, beans, berries, psyllium) is linked to less visceral fat over time and a steadier appetite.", les7_d: "Add beans or oats to one meal today.",
+  les8_t: "Caffeine's long tail", les8_b: "About half of a coffee's caffeine is still in your body 5–6 hours later, which can make deep sleep lighter.", les8_d: "Have your last caffeine by the time on your Today list.",
+  les9_t: "Alcohol and sleep", les9_b: "Alcohol can help you fall asleep but breaks up the second half of the night and leaves you more stressed the next day.", les9_d: "Swap tonight's drink for sparkling water or tea.",
+  les10_t: "Measure the right way", les10_b: "Waist changes are small week to week. Measure at the same time and spot, after a normal breath out.", les10_d: "Put your measuring day in your calendar.",
+  les11_t: "Zone 2, explained", les11_b: "Zone 2 is a pace where you can talk but not sing. It trains your body to use fat for fuel and is gentle on stress.", les11_d: "Walk briskly enough that singing would be hard.",
+  les12_t: "Strength after 40", les12_b: "Muscle fades with age unless you use it. Two or three strength sessions a week protect it and support your metabolism.", les12_d: "Do one set of squats today.",
+  les13_t: "Intervals, not every day", les13_b: "Short hard efforts work well on visceral fat, but too many add stress. One or two a week is plenty.", les13_d: "Swap a hard session for Zone 2 if you slept badly.",
+  les14_t: "Light at night", les14_b: "Bright evening light delays your body clock. Dim, warm lighting helps your body get ready for sleep.", les14_d: "Switch to lamps after dinner.",
+  les15_t: "The brain dump", les15_b: "Writing tomorrow's to-do list before bed helped people fall asleep faster than writing about the day that had passed.", les15_d: "Write three things for tomorrow tonight.",
+  les16_t: "Your eating window", les16_b: "Finishing food a few hours before bed supports sleep and digestion. Long fasts aren't needed and can add stress.", les16_d: "Close the kitchen at the time on your Today list.",
+  les17_t: "HRV basics", les17_b: "Heart-rate variability is the tiny variation between heartbeats. Higher than your own usual is a sign of good recovery.", les17_d: "Compare today's HRV with your own weekly average, not with other people.",
+  les18_t: "Salt and puffiness", les18_b: "Salty soups and broths hold extra water that can hide fat loss on the scale and the tape.", les18_d: "Eat the solids and leave most of the broth.",
+  les19_t: "Nature counts", les19_b: "In studies, even 20 minutes in a park is linked to lower stress.", les19_d: "Take one call or walk outdoors today.",
+  les20_t: "Connection buffers stress", les20_b: "Feeling close to people is one of the strongest buffers against stress.", les20_d: "Message or call someone you like today.",
+  les21_t: "Small wins compound", les21_b: "The 2-minute version keeps a habit alive on hard days. Showing up beats intensity.", les21_d: "Tap \"2 min\" on a habit you'd otherwise skip.",
+  les22_t: "Supplements are the smallest lever", les22_b: "At best they add a little. Sleep, food, movement and calming habits do most of the work.", les22_d: "Check My supplements for any clashes.",
+  les23_t: "Morning light and mood", les23_b: "Morning light lifts daytime alertness and helps sleepiness arrive on time at night.", les23_d: "Have your coffee by a window or outside.",
+  les24_t: "Ultra-processed food", les24_b: "Heavily processed foods make it easy to eat more without noticing. Whole foods fill you up sooner.", les24_d: "Swap one packaged snack for fruit or nuts.",
+  les25_t: "Stress and cravings", les25_b: "Stress makes sweet, fatty foods more tempting. A short pause before eating helps you choose.", les25_d: "Take 3 slow breaths before your next snack.",
+  les26_t: "Rest days matter", les26_b: "Fitness improves while you recover, not during the workout. Rest days are part of the plan.", les26_d: "Take an easy walk on your rest day.",
+  les27_t: "Plateaus are normal", les27_b: "Weight and waist often stall for a week or two, then drop. Look at the 4-week trend, not one day.", les27_d: "Open Progress and look at the whole line.",
+  les28_t: "Keep the 80%", les28_b: "You don't need every habit forever. Keeping the ones that helped most is how results last.", les28_d: "Pick the 3 habits that helped you most.",
+
+  share_reset1: "1 breathing reset",
+  /* privacy & "is it helping?" */
+  privacy_link: "Privacy: your data stays on this device",
+  help_q: "Is Ebb helping you so far?", help_yes: "Yes, it is", help_no: "Not yet",
+  help_thanks: "Thank you. That means a lot.", help_share_q: "Know someone who could use a calmer 12 weeks?", help_share_btn: "Share Ebb",
+  help_share_text: "A free, private 12-week habit plan for stress and a healthier waistline.",
+  help_sorry: "Thanks for being honest.", help_fb_q: "What would make Ebb more useful for you?", help_fb_btn: "Send feedback",
+  help_fb_note: "Opens a public GitHub page. Please don't include private health details.",
+
+  brief_ready_rest: "Ready: a good day to recover with an easy walk.",
+  /* first win & install */
+  fw_eyebrow: "Your first win", fw_body: "Let's start with one minute of calm. Follow the circle: two breaths in through the nose, one long breath out.", fw_start: "Start 1 minute", fw_skip: "Skip for now",
+  fw_done: "Day 1 started. That's your first reset.",
+  sum_expect: "What to expect: sleep and stress often shift first; once habits settle, about 0.5–1 cm (¼–½ in) a week off the waist is a good pace.",
+  inst_title: "Add Ebb to your Home Screen", inst_why: "It opens like an app, works offline and keeps your data on this phone.",
+  inst_btn: "Install", inst_hide: "Not now",
+  inst_ios1: "Tap the Share button (the square with an arrow).", inst_ios2: "Scroll down and tap \"Add to Home Screen\".", inst_ios3: "Tap \"Add\". Open Ebb from its new icon.",
+
+  /* calendar reminders */
+  cal_h: "Reminders in your calendar", cal_why: "Your phone's calendar can remind you at the right times, even offline. Ebb builds the file here; nothing is sent anywhere.",
+  cal_morning_t: "Ebb: morning light", cal_morning_b: "Get outside for 10 minutes of daylight before screens.",
+  cal_caf_t: "Ebb: last caffeine", cal_caf_b: "Switch to water or decaf from now to protect tonight's sleep.",
+  cal_evening_t: "Ebb: dim lights + check in", cal_evening_b: "Lights low, screens down, and a 30-second check-in.",
+  cal_wind_t: "Ebb: wind down", cal_wind_b: "Lights out in 30 minutes. One minute of slow breathing helps.",
+  cal_add: "Add to my calendar", cal_again: "Download again", cal_added: "Added {d}.",
+  cal_note: "If you change your schedule, download it again and delete the old Ebb events.",
+  cal_done: "Opening your calendar…", cal_none: "Pick at least one reminder.",
+  cal_hint_t: "Want a nudge at the right times?", cal_hint_b: "Add four gentle reminders to your phone's calendar, timed to your day.", cal_hint_go: "Set up reminders",
+
+  /* sleep debt */
+  debt_h: "Sleep debt", debt_unit: "hours, last 2 weeks", debt_reset: "Reset",
+  debt_brief: "Sleep debt: about {h} h over the last 2 weeks.",
+  debt_low: "You're close to caught up. Keep your bedtime steady.",
+  debt_mid: "A little behind. One or two nights 30–60 minutes earlier will pay it back.",
+  debt_high: "Running behind. Go easier on training and protect your bedtime this week; a weekend lie-in of more than an hour can shift your body clock.",
+  debt_how: "Each night compared with your {need} h need; recent nights count more, and longer nights pay debt back. Based on {n} logged nights. An estimate for habits, not a medical measure.",
+  debt_empty: "Log your sleep for 3 nights (Check-in or Apple Health) to see an estimate.",
+  debt_aria: "Sleep debt about {h} hours out of a 20-hour scale", debt_reset_done: "Fresh start: earlier nights are no longer counted.",
+
+  /* accessibility */
+  motion: "Motion", motion_sys: "Match system", motion_reduce: "Reduce", haptics: "Vibration", haptics_on: "On", haptics_off: "Off",
+  ch_sum: "{title}: {a} to {b} {u} over {w} weeks, {dir}, {way}.", ch_sum_flat: "{title}: steady at {v} {u} over {w} weeks.",
+  ch_sum_none: "{title}: not enough entries yet.", ch_down: "down {v} {u}", ch_up: "up {v} {u}", ch_good: "going the right way", ch_watch: "worth watching",
+
   /* units */
   u_cm: "cm", u_in: "in", u_kg: "kg", u_lb: "lb", u_ft: "ft", u_h: "h"
 };

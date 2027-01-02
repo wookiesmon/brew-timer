@@ -3,10 +3,10 @@
 "use strict";
 /* ---------- i18n ---------- */
 const I18N = window.EBB_I18N || {};
-const LANGS = ["en","ko"]; // add "es" here once i18n/es.js exists
+const LANGS = ["en","ko","es"];
 function detectLang(){ const n=(navigator.language||"en").toLowerCase(); return LANGS.find(l=>n.startsWith(l)) || "en"; }
 function lang(){ return (S && LANGS.includes(S.settings.lang)) ? S.settings.lang : detectLang(); }
-function locale(){ const l=lang(); if (l==="ko") return "ko-KR"; const n=navigator.language||""; return n.toLowerCase().startsWith(l) ? n : (l==="en"?"en-US":l); }
+function locale(){ const l=lang(); if (l==="ko") return "ko-KR"; const n=navigator.language||""; return n.toLowerCase().startsWith(l) ? n : ({en:"en-US", es:"es-US"}[l] || l); }
 function t(k, v){
   let s = (I18N[lang()]||{})[k]; if (s==null) s = (I18N.en||{})[k]; if (s==null) return k;
   return v ? s.replace(/\{(\w+)\}/g, (m,n) => n in v ? v[n] : m) : s;
@@ -27,8 +27,9 @@ const LUNCH = ["out","home","packed","skip"];
 const TRAIN = ["morning","lunch","evening"];
 function blankSettings(){ return {start:null, lang:"", units:"", age:null, sex:"", height:null, wake:"07:00", bed:"23:00",
   workStart:"09:00", workEnd:"17:00", noWork:false, lunch:"home", dinner:"19:00", act:{type:"none",days:[],time:"18:30"},
-  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null}; }
+  trainTime:"evening", wearable:"none", theme:"", tier2:false, flags:{}, lastSync:null, easyUntil:null, gapAck:null, helpAsk:null, helpDay:null, firstWin:null, installHint:null, cal:null, calHint:null, debtFrom:null, motion:"", haptics:""}; }
 function blank(){ return {settings:blankSettings(), days:{}, weekly:{}, pss:{}, breath:[], stack:[]}; }
+const CAL_KINDS = ["morning","caffeine","evening","winddown"];
 const KEY_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
 const numOrNull = v => (typeof v==="number" && isFinite(v)) ? v : null;
 const obj = v => v && typeof v==="object" && !Array.isArray(v) ? v : {};
@@ -54,7 +55,7 @@ function normalize(d){
     const c = obj(v).checkin, done = {};
     for (const [h,x] of Object.entries(obj(obj(v).done))) if (x===true || x===0.5) done[h] = x; // 0.5 = the 2-minute version
     const hl = cleanHealth(obj(v).health);
-    days[k] = {done, health: hl, brief: obj(v).brief===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
+    days[k] = {done, health: hl, brief: obj(v).brief===true, lesson: obj(v).lesson===true, checkin: c && typeof c==="object" ? {stress:numOrNull(c.stress)??5, energy:numOrNull(c.energy), mood:numOrNull(c.mood), sleep:numOrNull(c.sleep), steps:numOrNull(c.steps), tags:Array.isArray(c.tags)?c.tags.filter(x=>TAG_LIST.includes(x)):[], note:String(c.note||"")} : null};
   }
   o.days = days;
   const weekly = {};
@@ -66,6 +67,13 @@ function normalize(d){
     .map(x => ({t:x.t, s:x.s, p:String(x.p||""), pre:rating(x.pre), post:rating(x.post), tag:TAG_LIST.includes(x.tag) ? x.tag : null}));
   s.lastSync = numOrNull(s.lastSync);
   if (!KEY_RE.test(s.easyUntil)) s.easyUntil = null; if (!KEY_RE.test(s.gapAck)) s.gapAck = null;
+  s.helpAsk = oneOf(s.helpAsk, ["yes","no"], null); if (!KEY_RE.test(s.helpDay)) s.helpDay = null;
+  s.firstWin = oneOf(s.firstWin, ["done","skipped"], null); s.installHint = oneOf(s.installHint, ["hidden"], null);
+  { const c = obj(s.cal); s.cal = s.cal==null ? null : {kinds:(Array.isArray(c.kinds)?c.kinds:[]).filter(x=>CAL_KINDS.includes(x)), at:KEY_RE.test(c.at)?c.at:null}; }
+  s.calHint = oneOf(s.calHint, ["hidden"], null); if (!KEY_RE.test(s.debtFrom)) s.debtFrom = null;
+  s.motion = oneOf(s.motion, ["","reduce"], ""); s.haptics = oneOf(s.haptics, ["","off"], "");
+  // Profiles made before the first-win step skip it.
+  if (src.start && !("firstWin" in src)) s.firstWin = "skipped";
   const seen = new Set();
   o.stack = (Array.isArray(o.stack) ? o.stack : []).map(obj).filter(x => typeof x.id==="string" && /^[a-z0-9_]{1,40}$/.test(x.id) && !seen.has(x.id) && seen.add(x.id))
     .map(x => ({id:x.id, name: x.id.startsWith("custom_") ? String(x.name||"").slice(0,60) : "", dose:numOrNull(x.dose), unit:oneOf(x.unit, UNITS, "mg"), slot:oneOf(x.slot, ["morning","midday","evening","night"], "morning")}));
@@ -98,7 +106,7 @@ function sched(){
   return {wake, bed, sleepH:(wake+1440-bed)/60, caf:Math.max(wake+240, bed-600), dim:bed-90, mg:bed-60, kitchen,
     lightBy:wake+60, dinner, windowH:Math.max(0,(lastMeal-firstMeal)/60), dayStart:Math.max(0, wake-180)};
 }
-const imperial = () => S.settings.units ? S.settings.units==="imperial" : lang()==="en" && /-US$/i.test(navigator.language||"en-US");
+const imperial = () => S.settings.units ? S.settings.units==="imperial" : ["en","es"].includes(lang()) && /-US$/i.test(navigator.language||"en-US");
 const LEN = () => imperial() ? {u:t("u_in"), f:2.54} : {u:t("u_cm"), f:1};
 const WT = () => imperial() ? {u:t("u_lb"), f:0.45359237} : {u:t("u_kg"), f:1};
 const toDisp = (v, U) => v==null ? null : Math.round(v/U.f*10)/10;
@@ -241,10 +249,10 @@ const ICON = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Haptic tap where supported (Android); a silent no-op on iOS.
-const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} };
+const haptic = p => { if (S && S.settings.haptics === "off") return; try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} };
 let toastT;
 function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),2600); }
-function applyTheme(){ const th=S.settings.theme; if(th) document.documentElement.dataset.theme=th; else delete document.documentElement.dataset.theme;
+function applyTheme(){ document.documentElement.classList.toggle("rm", S.settings.motion === "reduce"); const th=S.settings.theme; if(th) document.documentElement.dataset.theme=th; else delete document.documentElement.dataset.theme;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{ if(!m.dataset.media) m.dataset.media=m.media; m.media = th ? (m.content==="#121915")===(th==="dark") ? "all" : "not all" : m.dataset.media; }); }
 const PHASES = [{n:1,weeks:[1,4]},{n:2,weeks:[5,8]},{n:3,weeks:[9,12]}];
 const phaseOf = w => PHASES.find(p=>w>=p.weeks[0]&&w<=p.weeks[1]);
@@ -296,24 +304,157 @@ function welcomeBack(mode){
   S.settings.gapAck = k; S.settings.easyUntil = keyOf(addDays(parseKey(k), 2));
   save(); renderToday(); toast(mode==="pause" ? t("toast_paused",{d:dayNum(k)}) : t("toast_resumed"));
 }
+// One-time "Is it helping?" check from day 7, after real use (4+ active days). Asked once, never again.
+// "Yes" offers to share the app; "Not yet" offers a feedback page. Both answers are equal; nothing is gated.
+// The follow-up shows only on the day of the answer.
+function helpHTML(k){
+  const s = S.settings, dn = dayNum(k);
+  if (s.helpAsk) {
+    if (s.helpDay !== k) return "";
+    return s.helpAsk === "yes"
+      ? `<div class="card soft"><b>${t("help_thanks")}</b><p class="small" style="margin:6px 0 10px">${t("help_share_q")}</p><button class="btn ghost" data-shareapp="1">${t("help_share_btn")}</button></div>`
+      : `<div class="card soft"><b>${t("help_sorry")}</b><p class="small" style="margin:6px 0 10px">${t("help_fb_q")}</p><a class="btn ghost" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://github.com/wookiesmon/brew-timer/issues/new?title=${encodeURIComponent("Ebb feedback: ")}">${t("help_fb_btn")}</a><p class="small muted" style="margin:8px 0 0">${t("help_fb_note")}</p></div>`;
+  }
+  const active = Object.values(S.days).filter(d => Object.keys(d.done).length || d.checkin).length;
+  if (dn < 7 || dn > 84 || active < 4 || gapDays(k) >= 2) return "";
+  return `<div class="card soft"><b>${t("help_q")}</b><div class="grid2" style="margin-top:10px"><button class="btn" data-help="yes">${t("help_yes")}</button><button class="btn ghost" data-help="no">${t("help_no")}</button></div></div>`;
+}
+// A 30-second lesson a day (28 lessons, repeated through the 12 weeks): the "why" behind the habits.
+const LESSONS = 28;
+const lessonNo = k => ((Math.max(1, dayNum(k)) - 1) % LESSONS) + 1;
+function lessonHTML(k){
+  const n = lessonNo(k), d = day(k);
+  if (d.lesson) return `<p class="small muted" style="margin:10px 4px">${ICON.info}${esc(t("lesson_read",{t:t("les"+n+"_t")}))}</p>`;
+  return `<div class="card"><div class="eyebrow">${t("lesson_eyebrow")}</div><h3 style="margin:6px 0">${esc(t("les"+n+"_t"))}</h3>
+    <p class="small" style="margin:4px 0">${esc(t("les"+n+"_b"))}</p>
+    <p class="small" style="margin:6px 0 10px"><b>${t("lesson_try")}</b> ${esc(t("les"+n+"_d"))}</p>
+    <button class="btn ghost" data-lesson="1">${t("lesson_done")}</button></div>`;
+}
+// Calendar reminders: an .ics file of daily repeating events with alarms, built on the device from the
+// user's schedule. The phone's own calendar fires them, offline, with no server and no notification permission.
+// Times are "floating" (no time zone), so they follow the phone's local time when travelling.
+function calEvents(){
+  const c = sched();
+  return [
+    {kind:"morning",  min:c.wake+15, title:"cal_morning_t", body:"cal_morning_b", hash:""},
+    {kind:"caffeine", min:c.caf,     title:"cal_caf_t",     body:"cal_caf_b",     hash:""},
+    {kind:"evening",  min:c.dim,     title:"cal_evening_t", body:"cal_evening_b", hash:"#checkin"},
+    {kind:"winddown", min:c.bed-30,  title:"cal_wind_t",    body:"cal_wind_b",    hash:"#sos"},
+  ];
+}
+const icsEsc = v => String(v).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+// Lines over 75 octets are folded, as RFC 5545 asks (Korean text runs long).
+const icsFold = line => { const out=[]; let cur="", n=0; for (const ch of line){ const b = new TextEncoder().encode(ch).length; if (n+b > 74){ out.push(cur); cur=" "; n=1; } cur+=ch; n+=b; } out.push(cur); return out.join("\r\n"); };
+function icsText(kinds, now = new Date()){
+  const s = S.settings, start = parseKey(todayKey()), url = location.origin + location.pathname;
+  const progEnd = addDays(parseKey(s.start || todayKey()), 84);
+  const until = progEnd > start ? progEnd : addDays(start, 30);
+  const stamp = now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const dt = (d, min) => { const x = addDays(d, Math.floor(min/1440)); const m = ((min%1440)+1440)%1440; return keyOf(x).replace(/-/g,"")+"T"+pad(Math.floor(m/60))+pad(m%60)+"00"; };
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Ebb//Calm Core//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Ebb"];
+  for (const e of calEvents().filter(e => kinds.includes(e.kind))){
+    L.push("BEGIN:VEVENT", "UID:ebb-"+e.kind+"@ebb.app", "DTSTAMP:"+stamp,
+      "DTSTART:"+dt(start, e.min), "DURATION:PT10M", "RRULE:FREQ=DAILY;UNTIL="+keyOf(until).replace(/-/g,"")+"T235959",
+      "SUMMARY:"+icsEsc(t(e.title)), "DESCRIPTION:"+icsEsc(t(e.body)+"\n"+url+e.hash), "URL:"+url+e.hash, "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(t(e.title)),"TRIGGER:PT0M","END:VALARM","END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.map(icsFold).join("\r\n")+"\r\n";
+}
+function calHTML(){
+  const c = S.settings.cal, on = c ? c.kinds : CAL_KINDS, T = m => fmtTime(fromMin(m));
+  const rows = calEvents().map(e => `<label class="row" style="gap:10px;align-items:center;padding:6px 0"><input type="checkbox" data-calk="${e.kind}" ${on.includes(e.kind)?"checked":""}><span><b>${T(e.min)}</b> · ${esc(t(e.title))}</span></label>`).join("");
+  return `<h3>${t("cal_h")}</h3><p class="small muted" style="margin:4px 0 8px">${t("cal_why")}</p>${rows}
+    <button class="btn block" id="calAdd" style="margin-top:10px">${t(c && c.at ? "cal_again" : "cal_add")}</button>
+    <p class="small muted" style="margin:8px 0 0">${c && c.at ? t("cal_added",{d:parseKey(c.at).toLocaleDateString(locale(),{month:"short",day:"numeric"})})+" " : ""}${t("cal_note")}</p>`;
+}
+function calHintHTML(k){
+  const s = S.settings; if (s.cal || s.calHint || !s.firstWin || dayNum(k) < 2 || dayNum(k) > 84) return "";
+  return `<div class="card soft"><b>${t("cal_hint_t")}</b><p class="small" style="margin:6px 0 10px">${t("cal_hint_b")}</p><div class="grid2"><button class="btn" data-calgo="1">${t("cal_hint_go")}</button><button class="btn line" data-calhide="1">${t("inst_hide")}</button></div></div>`;
+}
+function downloadCal(){
+  const kinds = [...document.querySelectorAll("#calCard [data-calk]")].filter(x=>x.checked).map(x=>x.dataset.calk);
+  if (!kinds.length){ toast(t("cal_none")); return; }
+  const blob = new Blob([icsText(kinds)], {type:"text/calendar;charset=utf-8"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ebb-reminders.ics"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  S.settings.cal = {kinds, at:todayKey()}; save(); renderPlan(); toast(t("cal_done"));
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#calAdd")) downloadCal();
+  if (e.target.closest("[data-calgo]")){ show("plan"); setTimeout(() => $("#calCard").scrollIntoView({block:"start", behavior: reduceMotion() ? "auto" : "smooth"}), 50); }
+  if (e.target.closest("[data-calhide]")){ S.settings.calHint = "hidden"; save(); renderToday(); }
+});
+// Install guidance: iOS has no install prompt (Share → Add to Home Screen); Android/Chrome fires beforeinstallprompt.
+// Shown after the first win, only in a browser tab, until installed or hidden.
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (document.querySelector("#v-today.on")) renderToday(); });
+addEventListener("appinstalled", () => { S.settings.installHint = "hidden"; save(); });
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function installHTML(){
+  if (standalone() || S.settings.installHint || !S.settings.firstWin) return "";
+  if (!installEvt && !isIOS()) return "";
+  const how = installEvt ? `<button class="btn" data-install="go">${t("inst_btn")}</button>` : `<ol class="small" style="margin:6px 0 10px;padding-left:20px"><li>${t("inst_ios1")}</li><li>${t("inst_ios2")}</li><li>${t("inst_ios3")}</li></ol>`;
+  return `<div class="card info"><b>${t("inst_title")}</b><p class="small" style="margin:6px 0 10px">${t("inst_why")}</p>${how}<button class="btn line" data-install="hide" style="margin-left:8px;min-height:40px">${t("inst_hide")}</button></div>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-install]"); if (!b) return;
+  if (b.dataset.install === "go" && installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r && r.outcome === "accepted") S.settings.installHint = "hidden"; }
+  else S.settings.installHint = "hidden";
+  save(); renderToday();
+});
+// Sleep need from the profile's sleep window, 7-9 h (adults 18-64 need 7+; the window shows what they aim for).
+function sleepNeed(){ return Math.min(9, Math.max(7, Math.round(sched().sleepH*2)/2)); }
+// Sleep debt: a running balance over the last 14 nights. Each logged night adds (need - slept): short nights add
+// debt, long nights pay it back. The last 7 nights count in full, nights 8-14 at half weight. Nights with no log are
+// skipped, never guessed. Needs 3+ logged nights in the last week. Clamped to 0-20 h. An estimate for habits, not a
+// medical measure. "Reset" ignores nights before today (e.g. after a trip or a missing week of logs).
+function nightSleep(k){ const d = S.days[k]; return d ? (d.checkin && d.checkin.sleep) ?? (d.health && d.health.sleep) ?? null : null; }
+function sleepDebt(k){
+  const need = sleepNeed(), from = S.settings.debtFrom; let h = 0, recent = 0, n = 0;
+  for (let i = 0; i < 14; i++){
+    const kk = keyOf(addDays(parseKey(k), -i)); if (from && kk < from) break;
+    const v = nightSleep(kk); if (v == null || v <= 0 || v > 16) continue;
+    h += (need - v) * (i < 7 ? 1 : 0.5); n++; if (i < 7) recent++;
+  }
+  if (recent < 3) return null;
+  h = Math.round(Math.min(20, Math.max(0, h)) * 2) / 2;
+  return {h, nights:n, need, level: h <= 2 ? "low" : h <= 5 ? "mid" : "high"};
+}
+function debtHTML(k){
+  const d = sleepDebt(k);
+  if (!d) return `<h3>${t("debt_h")}</h3><p class="small muted" style="margin:4px 0 0">${t("debt_empty")}</p>`;
+  const pct = Math.round(d.h / 20 * 100), col = {low:"var(--primary)", mid:"var(--warning)", high:"var(--danger)"}[d.level];
+  return `<div class="spread"><h3>${t("debt_h")}</h3><button class="btn line" data-debtreset="1" style="min-height:36px;padding:6px 12px;font-size:13px">${t("debt_reset")}</button></div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin:6px 0"><span style="font:600 34px/1 var(--serif)">${fmtNum(d.h)}</span><span class="small muted">${t("debt_unit")}</span></div>
+    <div role="img" aria-label="${esc(t("debt_aria",{h:fmtNum(d.h)}))}" style="height:8px;border-radius:8px;background:var(--primary-soft);overflow:hidden"><div style="height:100%;width:${pct}%;background:${col}"></div></div>
+    <p class="small" style="margin:10px 0 4px"><b>${t("debt_"+d.level)}</b></p>
+    <p class="small muted" style="margin:0">${t("debt_how",{need:fmtNum(d.need),n:d.nights})}</p>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-debtreset]")){ S.settings.debtFrom = todayKey(); save(); renderProgress(); toast(t("debt_reset_done")); }
+});
 // Morning briefing: last night's sleep vs need, a readiness word, today's key times and the week's focus.
 // Readiness is habit guidance from sleep and HRV trends, not a medical or hormone reading.
 function briefHTML(k){
   const d = day(k), dn = dayNum(k);
   if (currentSlot()!=="morning" || dn<1 || dn>84 || d.brief) return "";
   const c = sched(), T = m => fmtTime(fromMin(m)), yk = keyOf(addDays(parseKey(k),-1));
-  const need = Math.min(9, Math.max(7, Math.round(c.sleepH*2)/2));
+  const need = sleepNeed(), debt = sleepDebt(k);
   const sleep = (d.checkin && d.checkin.sleep) ?? (d.health && d.health.sleep) ?? (S.days[yk] && S.days[yk].health && S.days[yk].health.sleep) ?? null;
   const hrv = healthSeries("hrv"), lastH = hrv.length ? last(hrv)[1] : null, base = hrv.length>=4 ? avg(hrv.slice(-8,-1).map(x=>x[1])) : null;
   let word = null;
   if (sleep!=null){
     const lowHrv = base && lastH < base*0.85, okHrv = !base || lastH >= base*0.95;
     word = sleep < need-1.5 || lowHrv ? "brief_easy" : sleep >= need-0.5 && okHrv ? "brief_ready" : "brief_steady";
+    if (word==="brief_ready" && debt && debt.h > 5) word = "brief_steady";
   }
   const plan = weekPlan(weekOf(k))[parseKey(k).getDay()], work = plan.kind==="rest" ? t("brief_rest") : workoutText(plan, weekOf(k))[0];
   return `<div class="card info"><div class="spread"><b>${t("brief_title")}</b><button class="btn line" data-brief="hide" style="min-height:36px;padding:6px 12px;font-size:13px">${t("brief_hide")}</button></div>
     <p class="small" style="margin:8px 0 4px">${esc(sleep!=null ? t("brief_sleep",{h:fmtNum(sleep),need:fmtNum(need)}) : t("brief_nosleep"))}</p>
-    ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word))}</b></p>`:""}
+    ${debt?`<p class="small" style="margin:4px 0">${esc(t("debt_brief",{h:fmtNum(debt.h)}))}</p>`:""}
+    ${word?`<p class="small" style="margin:4px 0"><b>${esc(t(word==="brief_ready" && plan.kind==="rest" ? "brief_ready_rest" : word))}</b></p>`:""}
     <p class="small" style="margin:4px 0">${esc(t("brief_times",{caf:T(c.caf),work,bed:T(c.bed)}))}</p>
     <p class="small muted" style="margin:4px 0 0">${esc(t("brief_focus",{focus:t("wk"+weekOf(k))}))}</p></div>`;
 }
@@ -324,10 +465,14 @@ function renderToday(){
   $("#dateLine").textContent = fmtDate(k,{weekday:"long",month:"long",day:"numeric"});
   $("#segbar").innerHTML = Array.from({length:12},(_,i)=>`<i class="${i+1<w?"done":i+1===w?"now":""}"></i>`).join("");
   $("#backCard").innerHTML = backHTML(k);
+  $("#lessonCard").innerHTML = lessonHTML(k);
+  $("#helpCard").innerHTML = helpHTML(k);
+  $("#installCard").innerHTML = installHTML();
+  $("#calHintCard").innerHTML = calHintHTML(k);
   $("#briefCard").innerHTML = briefHTML(k);
   const sc = scoreFor(k);
   const scoreEl = $("#score");
-  if (scoreEl.textContent !== String(sc.score) && scoreEl.dataset.ready && !reduce){ scoreEl.classList.remove("flash"); void scoreEl.offsetWidth; scoreEl.classList.add("flash"); }
+  if (scoreEl.textContent !== String(sc.score) && scoreEl.dataset.ready && !reduceMotion()){ scoreEl.classList.remove("flash"); void scoreEl.offsetWidth; scoreEl.classList.add("flash"); }
   scoreEl.textContent = sc.score; scoreEl.dataset.ready = "1";
   $("#ringFill").style.strokeDashoffset = 414.7*(1-sc.score/100);
   $("#ringWrap").setAttribute("aria-label", t("calm_score_aria",{n:sc.score}));
@@ -359,6 +504,9 @@ document.addEventListener("click", e => {
   const hb = e.target.closest(".habit"); if (hb){ const d=day(todayKey()), id=hb.dataset.h; if (d.done[id]===true) delete d.done[id]; else d.done[id]=true; haptic(d.done[id] ? 12 : 6); save(); renderToday(); const again=document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const tb = e.target.closest("[data-tiny]"); if (tb){ const d=day(todayKey()), id=tb.dataset.tiny; if (d.done[id]===0.5) delete d.done[id]; else d.done[id]=0.5; haptic(8); save(); renderToday(); const again=document.querySelector(`[data-tiny="${id}"]`)||document.querySelector(`.habit[data-h="${id}"]`); if(again) again.focus(); return; }
   const bk = e.target.closest("[data-back]"); if (bk) return welcomeBack(bk.dataset.back);
+  const hp = e.target.closest("[data-help]"); if (hp){ S.settings.helpAsk = hp.dataset.help; S.settings.helpDay = todayKey(); save(); renderToday(); return; }
+  if (e.target.closest("[data-shareapp]")){ const url = location.origin + location.pathname; (navigator.share ? navigator.share({title:t("app_name"), text:t("help_share_text"), url}) : Promise.reject()).catch(e => { if (!e || e.name!=="AbortError") toast(t("share_fail")); }); return; }
+  if (e.target.closest("[data-lesson]")){ day(todayKey()).lesson = true; save(); renderToday(); return; }
   const go = e.target.closest("[data-go]"); if (go){ if(go.id==="nextBtn"&&!go.dataset.go){ day(todayKey()).done[go.dataset.h]=true; save(); renderToday(); toast(t("toast_one_more")); return; } if(go.dataset.go){ show(go.dataset.go); if(go.dataset.mode) setMode(go.dataset.mode); } }
 });
 
@@ -445,10 +593,21 @@ $("#tension").onclick = e => {
   renderTension();
   const again = $(`#tension [data-tk="${b.dataset.tk}"][data-v="${b.dataset.v}"], #tension [data-ttag="${b.dataset.ttag}"]`); if (again) again.focus();
 };
+// First win: right after setup, a guided 60-second reset so day 1 starts with something done, not a list.
+function startFirstWin(){ bPreset = PRESETS[0]; bDur = 60; bTension = {pre:null, idx:null}; show("breathe"); }
+function firstWinHTML(){
+  if (S.settings.firstWin) return "";
+  return `<div class="card soft"><div class="eyebrow">${t("fw_eyebrow")}</div><p class="small" style="margin:6px 0 10px">${t("fw_body")}</p><div class="grid2"><button class="btn" data-fwstart="1">${t("fw_start")}</button><button class="btn line" data-fwskip="1">${t("fw_skip")}</button></div></div>`;
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-fwskip]")){ S.settings.firstWin = "skipped"; save(); show("today"); }
+  if (e.target.closest("[data-fwstart]") && !bRun) $("#bStart").click();
+});
 // "Stressed right now?": straight to a 1-minute cyclic-sighing reset with a tension rating.
 function startSOS(){ bPreset = PRESETS[0]; bDur = 60; bTension = {pre:null, idx:null}; show("breathe"); }
 $("#sosBtn").onclick = startSOS;
 function renderBreathe(){
+  $("#firstWin").innerHTML = firstWinHTML();
   renderTension();
   $("#presets").innerHTML = PRESETS.map(p=>`<button class="preset" data-p="${p.id}" aria-pressed="${p===bPreset}"><b>${t("p_"+p.id)}</b><span class="small muted">${t("p_"+p.id+"_d")}</span></button>`).join("");
   $("#durSeg").innerHTML = [60,180,300,600].map(s=>`<button data-d="${s}" aria-pressed="${s===bDur}">${t("min_n",{n:s/60})}</button>`).join("");
@@ -458,13 +617,17 @@ function renderBreathe(){
 }
 $("#presets").onclick = e => { const b=e.target.closest("[data-p]"); if(!b||bRun) return; bPreset=PRESETS.find(p=>p.id===b.dataset.p); renderBreathe(); };
 $("#durSeg").onclick = e => { const b=e.target.closest("[data-d]"); if(!b||bRun) return; bDur=+b.dataset.d; renderBreathe(); };
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Reduced motion: the phone's setting, or the in-app one (Plan → Settings). html.rm mirrors the CSS media rule.
+const sysReduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduceMotion = () => sysReduce.matches || (S && S.settings.motion === "reduce");
 function stopBreath(done){
   clearTimeout(bRun?.t); clearInterval(bRun?.iv);
   const secs = bRun ? Math.round((Date.now()-bRun.start)/1000) : 0; bRun=null;
   $("#cueTime").textContent="";
   const orb=$("#orb"); orb.style.transition="transform 1s"; orb.style.transform="scale(.45)";
-  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id,pre:bTension.pre,post:null,tag:null}); bTension = {pre:null, idx:S.breath.length-1}; day(todayKey()).done.breath_am = true; save(); toast(done?t("toast_breath_done"):t("toast_breath_saved",{n:Math.round(secs/60)})); }
+  if (secs>=50){ S.breath.push({t:Date.now(),s:secs,p:bPreset.id,pre:bTension.pre,post:null,tag:null}); bTension = {pre:null, idx:S.breath.length-1}; day(todayKey()).done.breath_am = true;
+    const firstWin = !S.settings.firstWin; if (firstWin) S.settings.firstWin = "done";
+    save(); toast(firstWin ? t("fw_done") : done ? t("toast_breath_done") : t("toast_breath_saved",{n:Math.round(secs/60)})); }
   renderBreathe(); if (done) $("#cue").textContent = t("well_done");
 }
 $("#bStart").onclick = () => {
@@ -476,9 +639,9 @@ $("#bStart").onclick = () => {
     if (Date.now()-bRun.start >= bDur*1000) return stopBreath(true);
     const [word,sec,scale] = bPreset.steps[bRun.i % bPreset.steps.length]; bRun.i++;
     $("#cue").textContent = t(word);
-    orb.style.transition = reduce ? "none" : `transform ${sec}s ease-in-out`;
+    orb.style.transition = reduceMotion() ? "none" : `transform ${sec}s ease-in-out`;
     orb.style.transform = `scale(${scale})`;
-    if (navigator.vibrate) try{navigator.vibrate(30);}catch(e){}
+    haptic(30);
     bRun.t = setTimeout(step, sec*1000);
   };
   bRun.iv = setInterval(()=>{ if(bRun){ const left=Math.max(0,bDur-Math.floor((Date.now()-bRun.start)/1000)); $("#cueTime").textContent=t("left",{t:Math.floor(left/60)+":"+pad(left%60)}); } },500);
@@ -489,8 +652,19 @@ $("#bStart").onclick = () => {
 const last = a => a[a.length-1];
 function avg(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; }
 function series(field, src){ return Object.keys(src).sort().map(k=>[k, field(src[k])]).filter(p=>p[1]!=null&&!isNaN(p[1])); }
-function lineChart(svg, pts, {lowerBetter=true, unit=""}={}){
+// A spoken summary for a chart: first and latest value, time span, change and whether it is going the good way.
+function chartSummary(title, pts, unit, lowerBetter){
+  if (pts.length < 2) return t("ch_sum_none", {title});
+  const a = pts[0][1], b = last(pts)[1], dv = b - a, wks = Math.max(1, Math.round((parseKey(last(pts)[0]) - parseKey(pts[0][0])) / 6048e5));
+  const u = String(unit||"").trim(), f = v => fmtNum(Math.round(v*10)/10);
+  if (Math.abs(dv) < 0.05) return tidy(t("ch_sum_flat", {title, v:f(b), u, w:wks}));
+  const good = lowerBetter ? dv < 0 : dv > 0;
+  return tidy(t("ch_sum", {title, a:f(a), b:f(b), u, w:wks, dir:t(dv < 0 ? "ch_down" : "ch_up", {v:f(Math.abs(dv)), u}), way:t(good ? "ch_good" : "ch_watch")}));
+}
+const tidy = x => x.replace(/\s+/g, " ").replace(/ ([,.])/g, "$1");
+function lineChart(svg, pts, {lowerBetter=true, unit="", title=""}={}){
   const W=320,H=170,P=28; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label", chartSummary(title, pts, unit, lowerBetter));
   if (pts.length<2){ svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--muted)" font-size="13">${esc(t("need2"))}</text>`; return; }
   const xs=pts.map(p=>parseKey(p[0]).getTime()), ys=pts.map(p=>p[1]);
   let lo=Math.min(...ys), hi=Math.max(...ys); if(lo===hi){lo-=1;hi+=1;} const pd=(hi-lo)*.15; lo-=pd; hi+=pd;
@@ -509,17 +683,68 @@ function spark(title, pts, unit, lowerBetter){
   if (pts.length>=2){ const dv=last(pts)[1]-pts[0][1]; const good = lowerBetter? dv<=0 : dv>=0; chip = good?"":"amber"; delta = Math.abs(dv)<0.05 ? t("no_change") : t("since_start",{arrow:dv>0?"▲":"▼",v:Math.abs(dv).toFixed(1)+" "+unit}); }
   const W=140,H=40; let path="";
   if (pts.length>=2){ const ys=pts.map(p=>p[1]); let lo=Math.min(...ys),hi=Math.max(...ys); if(lo===hi){lo--;hi++;} path=ys.map((v,i)=>(i?"L":"M")+(4+(W-8)*i/(ys.length-1)).toFixed(1)+" "+(4+(H-8)*(1-(v-lo)/(hi-lo))).toFixed(1)).join(""); }
-  return `<div class="card" style="margin:0"><div class="small muted">${title}</div><div class="bigval">${pts.length?last(pts)[1]:"–"}<span class="small muted"> ${pts.length?unit:""}</span></div><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${delta?`<span class="chip ${chip}">${delta}</span>`:`<span class="small muted">${t("not_enough")}</span>`}</div>`;
+  return `<div class="card" style="margin:0"><div class="small muted">${title}</div><div class="bigval">${pts.length?last(pts)[1]:"–"}<span class="small muted"> ${pts.length?unit:""}</span></div><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(chartSummary(title, pts, unit, lowerBetter))}"><path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>${delta?`<span class="chip ${chip}">${delta}</span>`:`<span class="small muted">${t("not_enough")}</span>`}</div>`;
 }
 // HRV/RHR come from weekly entries and daily syncs; a weekly entry wins on the same date.
 function healthSeries(f){ const m = {}; for (const [k,d] of Object.entries(S.days)) if (d.health && d.health[f]!=null) m[k]=d.health[f]; for (const [k,w] of Object.entries(S.weekly)) if (w[f]!=null) m[k]=w[f]; return Object.keys(m).sort().map(k=>[k,m[k]]); }
+/* ---------- share card ---------- */
+// Last 7 app days: days with any activity, average Calm Score, resets, share of the plan done, waist change.
+function weekStats(){
+  const k = todayKey(), keys = Array.from({length:7}, (_,i) => keyOf(addDays(parseKey(k), -i)));
+  const active = keys.filter(kk => { const d = S.days[kk]; return d && (Object.keys(d.done).length || d.checkin); });
+  const since = parseKey(keys[6]).getTime();
+  const resets = S.breath.filter(b => b.t >= since).length;
+  const scores = active.map(kk => scoreFor(kk)), pct = scores.length ? Math.round(avg(scores.map(s=>s.habitPct))*100) : 0;
+  const wcm = series(m=>m.waist, S.weekly), waist = wcm.length>=2 ? wcm[0][1]-last(wcm)[1] : null;
+  return {days:active.length, score: scores.length ? Math.round(avg(scores.map(s=>s.score))) : 0, resets, pct, waist};
+}
+// Draw the card on a canvas: no network, nothing uploaded.
+function drawShare(withWaist){
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d"), st = weekStats(), serif = '600 {s}px Fraunces, Georgia, serif', sans = '500 {s}px Inter, system-ui, sans-serif';
+  const font = (f, s) => f.replace("{s}", s);
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#3F6B52"); bg.addColorStop(1, "#24402F");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(247,244,238,.18)"; g.lineWidth = 26; g.lineCap = "round";
+  for (const y of [1060, 1140]) { g.beginPath(); for (let x = -40; x <= W+40; x += 10) { const yy = y + Math.sin(x/90)*28; x<=-40 ? g.moveTo(x,yy) : g.lineTo(x,yy); } g.stroke(); }
+  g.fillStyle = "#F7F4EE"; g.font = font(sans, 40); g.fillText(t("app_name"), 96, 140);
+  g.font = font(serif, 104); g.fillText(t("share_title"), 96, 300);
+  const L = imperial() ? {u:t("u_in"), f:2.54} : {u:t("u_cm"), f:1};
+  const rows = [t("share_days",{n:st.days}), t("share_score",{n:st.score}), t("share_habits",{n:st.pct}), (st.resets===1 ? t("share_reset1") : t("share_resets",{n:st.resets}))];
+  if (withWaist && st.waist > 0) rows.push(t("share_waist",{v: (Math.round(st.waist/L.f*10)/10)+" "+L.u}));
+  g.font = font(sans, 50);
+  rows.forEach((r, i) => { const y = 440 + i*120; g.fillStyle = "rgba(247,244,238,.16)"; g.beginPath(); if (g.roundRect) g.roundRect(96, y-72, W-192, 100, 28); else g.rect(96, y-72, W-192, 100); g.fill(); g.fillStyle = "#F7F4EE"; g.fillText(r, 136, y); });
+  g.font = font(sans, 34); g.fillStyle = "rgba(247,244,238,.85)"; g.fillText(t("share_foot"), 96, H-110);
+  return c;
+}
+let shareBlob = null;
+function openShare(){
+  const c = drawShare($("#shWaist").checked);
+  $("#shImg").src = c.toDataURL("image/png"); $("#shImg").alt = t("share_title");
+  c.toBlob(b => { shareBlob = b; }, "image/png");
+  $("#shareSheet").classList.add("on");
+}
+$("#shareWeek").onclick = () => openShare();
+$("#shWaist").onchange = () => openShare();
+$("#shClose").onclick = () => $("#shareSheet").classList.remove("on");
+$("#shShare").onclick = async () => {
+  try {
+    const file = new File([shareBlob], "my-week.png", {type:"image/png"});
+    if (!navigator.canShare || !navigator.canShare({files:[file]})) throw 0;
+    await navigator.share({files:[file], title:t("share_title"), url: location.origin + location.pathname});
+  } catch(e){ if (!e || e.name !== "AbortError") toast(t("share_fail")); }
+};
+$("#shSave").onclick = () => { const a = document.createElement("a"); a.href = $("#shImg").src; a.download = "my-week.png"; a.click(); };
+document.addEventListener("keydown", e => { if (e.key==="Escape") $("#shareSheet").classList.remove("on"); });
+
 function renderProgress(){
+  $("#debtCard").innerHTML = debtHTML(todayKey());
   const L=LEN(), W=WT();
   const waist = series(m=>toDisp(m.waist,L), S.weekly), weight = series(m=>toDisp(m.weight,W), S.weekly), hrv = healthSeries("hrv"), rhr = healthSeries("rhr");
   const stress = series(d=>d.checkin&&d.checkin.stress, S.days), sleep = series(d=>d.checkin&&d.checkin.sleep, S.days);
   $("#sparkGrid").innerHTML = spark(t("sp_waist"),waist,L.u,true)+spark(t("sp_weight"),weight,W.u,true)+spark(t("sp_hrv"),hrv,"ms",false)+spark(t("sp_rhr"),rhr,"bpm",true);
   $("#chWaistTitle").textContent = t("ch_waist",{u:L.u});
-  lineChart($("#chWaist"),waist,{unit:" "+L.u}); lineChart($("#chStress"),stress); lineChart($("#chSleep"),sleep,{lowerBetter:false,unit:" "+t("u_h")});
+  lineChart($("#chWaist"),waist,{unit:" "+L.u, title:t("sp_waist")}); lineChart($("#chStress"),stress,{title:t("ch_stress")}); lineChart($("#chSleep"),sleep,{lowerBetter:false,unit:" "+t("u_h"), title:t("ch_sleep")});
   const h=S.settings.height, wcm = series(m=>m.waist, S.weekly);
   $("#whtr").textContent = h&&wcm.length ? t("whtr",{v:(last(wcm)[1]/h).toFixed(2)}) : t("whtr_add");
   if (S.settings.start){
@@ -545,6 +770,7 @@ function renderProgress(){
 const G = g => `<span class="grade g${g[0]}">${g}</span>`;
 function renderPlan(){
   const w = weekOf(todayKey()), ph = phaseOf(w), s = S.settings;
+  $("#calCard").innerHTML = calHTML();
   $("#phaseCard").innerHTML = `<div class="eyebrow">${t("phase_card",{n:ph.n,a:ph.weeks[0],b:ph.weeks[1]})}</div><h2 style="margin:4px 0">${t("ph"+ph.n)}</h2><p style="margin:4px 0 8px">${t("ph"+ph.n+"_goal")}</p><ul class="tight">${t("ph"+ph.n+"_f").split("|").map(f=>`<li>${f}</li>`).join("")}</ul><p class="small" style="margin-bottom:0"><b>${t("new_this")}</b> ${t("ph"+ph.n+"_new")}</p>`;
   $("#weeks").innerHTML = Array.from({length:12},(_,i)=>{ const n=i+1, cls=n<w?"past":n===w?"now":"future"; return `<div class="week ${cls}"><span class="node"></span><div><div class="small muted">${t("week_n",{n,name:t("ph"+phaseOf(n).n)})}</div><div>${t("wk"+n)}</div></div></div>`; }).join("");
   const suppRows = SUPPS.map(x=>{ const [label,sub]=suppText(x); return `<tr><td><b>${label}</b> <span class="tag">${t("tier_tag",{n:x.tier})}</span><div class="small muted">${sub}</div>${suppSafe(x)?"":`<div class="small" style="color:var(--warning)">${ICON.warn}${t("skipped_flag")}</div>`}</td></tr>`; }).join("");
@@ -574,6 +800,7 @@ function renderPlan(){
   <details><summary>${t("doc_doctor_title")}</summary>${t("doc_doctor_html")}</details>`;
   renderStackCard();
   $("#setLang").innerHTML = LANGS.map(l=>`<option value="${l}" ${l===lang()?"selected":""}>${(I18N[l]||{}).lang_name||l}</option>`).join("");
+  $("#setMotion").value = s.motion; $("#setHaptics").value = s.haptics;
   $("#setTheme").value = s.theme; $("#setStart").value=s.start||""; $("#setTier2").checked=s.tier2;
   $("#setFlags").innerHTML = `<div class="small muted" style="margin-top:12px">${t("safety_screen")}</div>`+flagsHTML(s.flags, s.sex);
 }
@@ -582,6 +809,8 @@ document.addEventListener("change", e => {
   const el=e.target;
   if (el.dataset.flag && el.closest("#setFlags")){ S.settings.flags[el.dataset.flag]=el.checked; save(); renderAll(); }
   if (el.id==="setTheme"){ S.settings.theme=el.value; save(); applyTheme(); }
+  if (el.id==="setMotion"){ S.settings.motion=el.value; save(); applyTheme(); }
+  if (el.id==="setHaptics"){ S.settings.haptics=el.value; save(); if (!el.value) haptic(12); }
   if (el.id==="setLang"){ S.settings.lang=el.value; save(); applyI18n(); renderAll(); }
   if (el.id==="setStart" && el.value){ S.settings.start=el.value; save(); renderAll(); }
   if (el.id==="setTier2"){ S.settings.tier2=el.checked; save(); renderAll(); toast(t(el.checked ? (weekOf(todayKey())>=5 ? "toast_tier2_on" : "toast_tier2_wk5") : "toast_tier2_off")); }
@@ -731,7 +960,7 @@ function syncFromHash(){
 /* ---------- nav ---------- */
 function show(tab){
   const cur = document.querySelector("nav.tabs [aria-selected=true]");
-  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduce) {
+  if (cur && cur.dataset.tab!==tab && document.startViewTransition && !reduceMotion()) {
     // A transition can be cancelled (e.g. the phone rotates mid-fade); the tab must still switch.
     const vt = document.startViewTransition(() => showNow(tab));
     vt.ready.catch(() => {}); vt.finished.catch(() => {});
@@ -756,7 +985,7 @@ const STEPS = ["welcome","you","day","move","wear","safety","plan"];
 function wizard(edit){
   const d = JSON.parse(JSON.stringify(S.settings));
   if (!d.lang) d.lang = detectLang();
-  if (!d.units) d.units = d.lang==="en" && /-US$/i.test(navigator.language||"en-US") ? "imperial" : "metric";
+  if (!d.units) d.units = ["en","es"].includes(d.lang) && /-US$/i.test(navigator.language||"en-US") ? "imperial" : "metric";
   W_ = {edit, i:0, d, adult:edit, trainSet:edit, start:S.settings.start||todayKey(), waist:null, weight:null};
   $("#onboard").classList.add("on"); drawStep();
 }
@@ -816,7 +1045,7 @@ function drawStep(){
       t("sum_window",{h:fmtNum(Math.round(c.windowH*2)/2)}) + (c.windowH>12 ? " — "+t("sum_window_long") : ""),
       t("sum_train",{when:t("train_"+d.trainTime)}),
       d.act.type!=="none" && d.act.days.length ? t("sum_act",{act:t("act_"+d.act.type),days,t:fmtTime(d.act.time)}) : "",
-      pr ? t("sum_protein",pr) : "", d.age>=50 ? t("sum_age50") : ""
+      pr ? t("sum_protein",pr) : "", d.age>=50 ? t("sum_age50") : "", t("sum_expect")
     ].filter(Boolean);
     S.settings = keep;
     h = `${edit?"":`<label class="f" for="obStart">${t("f_start")}</label><input type="date" id="obStart" value="${W_.start}">`}
@@ -864,11 +1093,23 @@ $("#obNext").onclick = () => {
   if (first){ S.settings.start = W_.start; if (W_.waist!=null||W_.weight!=null) S.weekly[todayKey()] = {waist:W_.waist,weight:W_.weight,hrv:null,rhr:null}; }
   S = normalize(S); save(); $("#onboard").classList.remove("on"); applyI18n(); renderAll();
   toast(t(first ? "toast_day1" : "toast_profile")); W_ = null;
+  if (first && !S.settings.firstWin) startFirstWin();
 };
 
 applyTheme(); applyI18n(); setMode("daily");
 document.addEventListener("click", e => { if (e.target.closest("[data-brief]")){ day(todayKey()).brief = true; save(); renderToday(); } });
-if (!S.settings.start) wizard(false); else { renderToday(); syncFromHash(); if (location.hash==="#sos"){ history.replaceState(null,"",location.pathname); startSOS(); } }
+if (!S.settings.start) wizard(false); else {
+  renderToday(); syncFromHash(); openFromHash();
+}
+// Home-screen shortcuts and shared links: #sos opens the 1-minute reset, #checkin the daily check-in.
+// Handled on load and when a link changes the hash while the app is already open.
+function openFromHash(){
+  const h = location.hash;
+  if (!S.settings.start || (h!=="#sos" && h!=="#checkin")) return;
+  history.replaceState(null, "", location.pathname);
+  if (h==="#sos") startSOS(); else { show("checkin"); setMode("daily"); }
+}
+addEventListener("hashchange", () => { syncFromHash(); openFromHash(); });
 // refresh when returning to the app, or when the app day rolls over while open
 let lastKey = todayKey();
 document.addEventListener("visibilitychange", () => { if(!document.hidden && !W_){ lastKey=todayKey(); renderAll(); } });

@@ -29,7 +29,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
   sc_psyllium: "차전자피",
   sc_psyllium_n: "포만감·배변·콜레스테롤을 위한 수용성 식이섬유로 근거가 강해요. 큰 컵의 물과 함께, 약과는 2시간 간격을 두세요.",
   sc_ashwagandha: "아슈와간다",
-  sc_ashwagandha_n: "스트레스와 수면을 위해 먹어요. 근거는 중간이에요. 드물게 간 손상, 갑상선 호르몬 상승이 있어요. 임신 중엔 피하고 먼저 의사와 상의하세요.",
+  sc_ashwagandha_n: "스트레스와 수면을 위해 먹어요. 근거는 중간이에요. 드물게 간 손상, 갑상선 호르몬 상승이 있어요. 영국·독일 당국(2026)은 임신 중이거나 간 질환이 있으면 피하라고 권해요.",
   sc_probiotic: "유산균(프로바이오틱스)",
   sc_probiotic_n: "장과 기분을 위해 먹어요. 균주마다 효과가 달라 전체 근거는 약해요. 면역력이 크게 떨어진 상태라면 피하세요.",
   sc_saffron: "사프란 추출물",
@@ -117,7 +117,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
 
   /* 대사 */
   sc_berberine: "베르베린",
-  sc_berberine_n: "혈당과 지질을 위해 먹어요. 근거는 중간이에요. 약처럼 작용해 많은 약과 상호작용해요. 먼저 의사와 상의하세요.",
+  sc_berberine_n: "혈당과 지질을 위해 먹어요. 근거는 중간이에요. 약처럼 작용해 많은 약과 상호작용하고, 심장 리듬 문제와의 연관 보고가 있어요. 의사와 상의하세요.",
   sc_myo_inositol: "미오이노시톨",
   sc_myo_inositol_n: "다낭성난소증후군과 인슐린 감수성을 위해 먹어요. 다낭성에선 근거가 중간, 그 외엔 약해요. 당뇨약과 효과가 더해질 수 있어요.",
   sc_red_yeast_rice: "홍국",
@@ -125,7 +125,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
 
   /* 수면·안정 */
   sc_melatonin: "멜라토닌",
-  sc_melatonin_n: "수면 리듬과 시차를 위해 먹어요. 근거는 중간이고 0.5~1 mg로 충분한 경우가 많아요. 한국에선 전문의약품이라 의사 처방이 필요해요.",
+  sc_melatonin_n: "수면 리듬·시차용이고 근거는 중간이에요. 0.5~1 mg로 짧게 쓰세요. 2026년 장기 복용과 심부전의 연관 신호가 나왔어요. 한국에선 처방이 필요해요.",
   sc_rhodiola: "로디올라",
   sc_rhodiola_n: "피로와 스트레스를 위해 먹어요. 근거는 약하고 엇갈려요. 아침에 드세요. 항우울제 복용 중이거나 양극성 장애면 주의하세요.",
   sc_holy_basil: "홀리바질 (툴시)",
@@ -147,7 +147,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).ko = window.EBB_I18N.ko 
 
   /* 항염 */
   sc_turmeric: "강황(커큐민)",
-  sc_turmeric_n: "관절 편안함을 위해 먹어요. 근거는 중간이에요. 흡수율 높인 추출물은 드문 간 손상과 연관돼요. 혈액희석제와는 주의하세요.",
+  sc_turmeric_n: "관절 편안함을 위해 먹어요. 근거는 중간이에요. 추출물은 드문 간 손상과 연관돼요(캐나다 보건부가 경고 표시를 의무화). 혈액희석제와는 주의하세요.",
 
   /* 운동 */
   sc_mct_oil: "MCT 오일",

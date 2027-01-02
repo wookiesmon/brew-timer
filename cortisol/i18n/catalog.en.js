@@ -29,7 +29,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
   sc_psyllium: "Psyllium husk",
   sc_psyllium_n: "Soluble fiber for fullness, regularity and cholesterol; evidence is strong. Take with a big glass of water, 2 h away from medicines.",
   sc_ashwagandha: "Ashwagandha",
-  sc_ashwagandha_n: "People take it for stress and sleep; evidence is moderate. Rare liver injury; can raise thyroid hormones. Avoid in pregnancy. Ask your doctor first.",
+  sc_ashwagandha_n: "Taken for stress and sleep; moderate evidence. Rare liver injury; may raise thyroid hormones. UK/German regulators (2026): avoid in pregnancy or liver disease.",
   sc_probiotic: "Probiotic",
   sc_probiotic_n: "People take it for gut and mood support. Effects depend on the exact strain, so evidence is weak overall. Avoid if your immune system is weakened.",
   sc_saffron: "Saffron extract",
@@ -117,7 +117,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* metabolic */
   sc_berberine: "Berberine",
-  sc_berberine_n: "People take it for blood sugar and lipids; evidence is moderate. Acts like a drug and affects many medicines. Talk to your doctor first.",
+  sc_berberine_n: "For blood sugar and lipids; moderate evidence. Acts like a drug and affects many medicines; a report links it to heart rhythm problems. Ask your doctor.",
   sc_myo_inositol: "Myo-inositol",
   sc_myo_inositol_n: "People take it for PCOS and insulin sensitivity; evidence is moderate in PCOS, weak otherwise. Can add to diabetes medicines.",
   sc_red_yeast_rice: "Red yeast rice",
@@ -125,7 +125,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* sleep and calm */
   sc_melatonin: "Melatonin",
-  sc_melatonin_n: "People take it for sleep timing and jet lag; evidence is moderate. 0.5-1 mg often works. Labels can be inaccurate. Adds to sedatives.",
+  sc_melatonin_n: "For sleep timing and jet lag; moderate evidence. 0.5-1 mg often works; keep use short. A 2026 regulator signal links long-term use to heart failure.",
   sc_rhodiola: "Rhodiola",
   sc_rhodiola_n: "People take it for fatigue and stress; evidence is weak and mixed. Take in the morning. Caution with antidepressants and in bipolar disorder.",
   sc_holy_basil: "Holy basil (tulsi)",
@@ -147,7 +147,7 @@ Object.assign((window.EBB_I18N = window.EBB_I18N || {}).en = window.EBB_I18N.en 
 
   /* anti-inflammatory */
   sc_turmeric: "Turmeric / curcumin",
-  sc_turmeric_n: "People take it for joint comfort; evidence is moderate. High-absorption extracts are linked to rare liver injury. Caution with blood thinners.",
+  sc_turmeric_n: "For joint comfort; moderate evidence. Extracts are linked to rare liver injury (Health Canada now requires a label warning). Caution with blood thinners.",
 
   /* sport */
   sc_mct_oil: "MCT oil",
